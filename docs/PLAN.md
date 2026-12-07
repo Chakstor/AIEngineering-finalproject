@@ -5,9 +5,9 @@
 
 ## Current status
 
-- **Phase:** 0 — Setup & data (not started)
-- **Last step done:** —
-- **Next step:** create the repo and the FastAPI skeleton; ask for the exported menus.
+- **Phase:** 1 — CAG walking skeleton (in progress; data tasks of phase 0 still pending)
+- **Last step done:** `POST /suggestions` working locally (step 6); step 7 (deterministic validation + first pytest tests) in progress.
+- **Next step:** step 8 — plug `find_violations` into the service (drop/retry invalid options, enforce `n_options`); ask for the exported menus.
 - **Blockers:** —
 
 ## Key facts
@@ -59,21 +59,23 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 
 ### Phase 0 — Setup & data (~8 h) · theory: S6 (data analysis & normalization)
 
-- [ ] Create repo, `uv init`, FastAPI with `GET /health`, `.env.example`, `.gitignore` (incl. `data/menus/`)
-- [ ] Add `AGENTS.md`, `docs/PLAN.md`, `docs/DECISIONS.md`
+- [x] Create repo, `uv init`, FastAPI with `GET /health`, `.env.example`, `.gitignore` (incl. `data/menus/`)
+- [x] Add `AGENTS.md`, `docs/PLAN.md`, `docs/DECISIONS.md`
 - [ ] Export script from Metis (plan/menu tables only, no patients) → JSON
 - [ ] Manually review 40–60 menus (empty fields, mixed-up items, extractor errors) and flag valid ones
 - [ ] Define the normalized menu schema (day → meal → dishes → ingredients/quantities) + season tag
 - [ ] Create 15 synthetic personas (allergies, likes, dislikes, goal) in `data/personas/`
 - [ ] BEDCA: parse the 969 XML files into one table (id, name, food group, nutrients per 100 g); commit the script and derived table, not the raw XML (check BEDCA terms of use)
-- [ ] Allergen family mapping: BEDCA food group → allergen family (dairy, fish, shellfish, nuts, egg, gluten cereals, legumes…) + manual exceptions
+- [ ] Allergen family mapping: BEDCA food group (+ LanguaL source facet when the group is not enough) → allergen family + manual exceptions. Base taxonomy = the **14 EU mandatory allergens** (Reg. 1169/2011, Annex II): gluten cereals, crustaceans, egg, fish, peanut, soy, milk, tree nuts, celery, mustard, sesame, sulphites, lupin, molluscs. Extendable with own families (e.g. Rosaceae fruits / LTP) if the nutritionist finds it useful
+- [ ] Fix the provisional keyword map in `app/domain/validation.py`: add soy, celery, mustard, sesame, sulphites, lupin; split "marisco" into crustaceans and molluscs (as in the regulation). Keep keywords as a second safety net next to BEDCA families
+- [ ] README: explain the 14 are a labelling obligation, not a complete list — any recorded allergy is enforced (free text fallback); cross-reactivity decisions stay with the nutritionist
 
 ### Phase 1 — CAG walking skeleton, deployed (~8 h) · theory: review S1–S5
 
-- [ ] Pydantic models: `Profile`, `SuggestionRequest`, `Suggestion`
-- [ ] LiteLLM wrapper (OpenAI only for now) + Instructor for structured output
+- [x] Pydantic models: `Profile`, `SuggestionRequest`, `Suggestion`
+- [x] LiteLLM wrapper (OpenAI only for now) + Instructor for structured output
 - [ ] Jinja2 prompt `suggest_v1.j2` with 2–3 example menus inlined (this is the CAG)
-- [ ] `POST /suggestions` working locally
+- [x] `POST /suggestions` working locally
 - [ ] Ingredient linking: menu ingredient → BEDCA food (embeddings over the 969 names + similarity threshold). Vague items ("bolsa de verduras del Mercadona") or no match → `unknown`, treated as suspicious, never silently passed
 - [ ] Deterministic `allergen_checker` (checks allergen **families**, not words) + `dislike_checker` + ~10 pytest tests
 - [ ] Deploy to Vercel (public URL) with Neon connected
@@ -106,6 +108,7 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 
 - [ ] Golden set of 20–30 cases (personas × meal type × season)
 - [ ] Metrics: allergen violation rate (= 0), dislike violation rate (= 0), season fit, valid format, latency, cost
+- [ ] Variety metrics: % of responses where every option uses a liked food (likes overuse), and number of distinct main ingredients across options
 - [ ] (Optional) LLM-as-judge calibrated against the nutritionist's rating of ~15 cases
 - [ ] **"Plain ChatGPT" baseline:** same model, simple prompt, no RAG, no deterministic checks. Run the same golden set through both and compare allergen/dislike violations, season fit and the nutritionist's preference ("which looks more like what I would do?"). Table in the README — this answers "why not just use ChatGPT?" with data
 - [ ] Saved baseline + regression script comparing against it
