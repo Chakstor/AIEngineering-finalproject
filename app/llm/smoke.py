@@ -1,12 +1,13 @@
 from app.domain.models import Goal, MealType, Profile, Season, SuggestionResponse
 from app.llm.client import LLMClient
 
+
 def main() -> None:
     profile = Profile(
         allergies=["frutos secos"],
         likes=["avena", "fruta"],
         dislikes=["caldos"],
-        goal=Goal.GAIN_WEIGHT   
+        goal=Goal.GAIN_WEIGHT,
     )
 
     prompt = (
@@ -26,7 +27,7 @@ def main() -> None:
     data, info = client.complete_structured(
         system="You help a nutritionist draft meal ideas. Write all content in Spanish.",
         prompt=prompt,
-        response_model=SuggestionResponse
+        response_model=SuggestionResponse,
     )
 
     for option in data.options:
@@ -36,7 +37,7 @@ def main() -> None:
         print(f"Razón: {option.rationale}")
 
     print(f"\nmodel={info.model} cost=${info.cost_usd:.6f} latency={info.latency_ms}ms")
-    
+
 
 if __name__ == "__main__":
     main()

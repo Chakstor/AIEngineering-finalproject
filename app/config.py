@@ -3,6 +3,7 @@ from functools import lru_cache
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class Settings(BaseSettings):
     """App settings, read from environment variables or a local .env file."""
 
@@ -16,6 +17,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     llm_primary_model: str = "openai/gpt-4o-mini"
     database_url: SecretStr | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

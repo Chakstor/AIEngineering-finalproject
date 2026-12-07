@@ -155,3 +155,12 @@ asks for it when integrating with Metis.
 output in Spanish.
 **Why:** English is the norm for the course and for a portfolio repo; the end user (a nutritionist
 in Spain) works in Spanish.
+
+### D19 · Season: explicit value wins; date-based default assumes Spain (2026-12-07)
+
+**Decision:** `season` is optional in the request. If missing, it is derived from today's date
+using meteorological seasons for the Northern Hemisphere (Spain).
+**Why:** good default for the nutritionist's current patients; keeps the MVP simple.
+**Known limitation:** wrong for Southern Hemisphere patients (seasons shifted 6 months) and
+meaningless in tropical climates (no four seasons). **Future:** Metis sends the season (or the
+patient's hemisphere/climate) explicitly, or the nutritionist picks it.
