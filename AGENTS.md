@@ -43,8 +43,8 @@ Next.js on Vercel) as an external API. For the master it is a standalone project
   **Do not implement several pieces at once.**
 - Exception: "plumbing" (Dockerfile, config, CI, boilerplate) can be generated faster, but
   explain what it does.
-- When explaining something new, **compare it with something from JS/TS/React/Node** he already
-  knows (e.g. Pydantic ≈ TS types + Zod; FastAPI ≈ Express; pytest ≈ Jest).
+- When explaining something new, **first explain what it does in plain terms**. Only then, optionally,
+  name a similar concept — never rely on a comparison he may not know (no "it's like X" as the explanation).
 - If something is ambiguous, explain it in more detail instead of assuming.
 - **Language:** talk to Carlos in **Spanish**. Code, docs, comments, commits and README in
   **English**. Domain data (menus, food names) stays in Spanish; LLM output for the end user is
