@@ -1,0 +1,10 @@
+[project]
+name = "aiengineering-finalproject"
+version = "0.1.0"
+description = "AI copilot that helps a nutritionist draft meal suggestions (LIDR AI Engineering final project)"
+readme = "README.md"
+authors = [
+    { name = "Carlos Miguel Mateo Carrero", email = "2458714+Chakstor@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = []

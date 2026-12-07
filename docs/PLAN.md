@@ -1,0 +1,153 @@
+# PLAN.md — AI Engineering final project (nutrition)
+
+> Source of truth for progress. Update at the end of every work session.
+> Context and rules: `AGENTS.md`. Decisions: `docs/DECISIONS.md`.
+
+## Current status
+
+- **Phase:** 0 — Setup & data (not started)
+- **Last step done:** —
+- **Next step:** create the repo and the FastAPI skeleton; ask for the exported menus.
+- **Blockers:** —
+
+## Key facts
+
+- Deadline: **Wed 20/01/2027** (last session of the master). Internal target: **done by 14/01**, leaving a buffer.
+- Final branch: `finalproject-CM` · Tag: `v1.0-final-CM` · README with diagram.
+- Start: Mon 07/12/2026. Availability: Mon–Fri 1–2 h, weekends 2–3 h (~10–14 h/week).
+  Near-off days: 24, 25, 31 Dec and 1 Jan.
+- Remaining live sessions: S14 (09/12), S15 (16/12), break 17/12–12/01, S16 (13/01), S17 (20/01).
+
+## Deliverables (from the master's guide)
+
+| Artifact                                                                       | Status | Type        |
+| ------------------------------------------------------------------------------ | ------ | ----------- |
+| README.md (domain, architecture + diagram, decisions, how to run, limitations) | ☐      | Required    |
+| AI service in FastAPI with working endpoints                                   | ☐      | Required    |
+| RAG pipeline (ingestion, chunking, embeddings, retrieval) over domain data     | ☐      | Required    |
+| At least one agent with function calling and orchestration                     | ☐      | Required    |
+| Documented evals: metrics, test set, ≥1 regression case                        | ☐      | Required    |
+| Deployment: public URL or 2–3 min video                                        | ☐      | Required    |
+| Usable frontend for the main flow                                              | ☐      | Recommended |
+| Basic CI/CD                                                                    | ☐      | Recommended |
+
+Grading rubric: Architecture 25% · Functionality 25% · AI quality 20% · Production 20% · Documentation 10%.
+
+## MVP scope
+
+**Point suggestions:** "give me N options for [breakfast/lunch/dinner/snack] for this profile".
+
+Input (`SuggestionRequest`):
+
+- `allergies` — hard constraint, validated deterministically
+- `likes` / `dislikes` — dislikes are a hard constraint (e.g. "no broths")
+- `goal` — lose / gain / maintain weight
+- `season` — winter / spring / summer / autumn; derived from the date if not sent, overridable
+- `meal_type` and `n_options`
+
+Output: structured list of options with ingredients, approximate quantities and a short
+rationale (why it fits the profile and the season), in Spanish.
+
+Season is a soft preference: winter favours warm dishes (stews, broths, soups), summer favours
+fresh ones — **but dislikes always win** (winter + "no broths" → no broths).
+
+**After the MVP (phase 5+):** draft of a **full weekly plan** reusing the same pieces.
+
+## Phases
+
+Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading the session branch code.
+
+### Phase 0 — Setup & data (~8 h) · theory: S6 (data analysis & normalization)
+
+- [ ] Create repo, `uv init`, FastAPI with `GET /health`, `.env.example`, `.gitignore` (incl. `data/menus/`)
+- [ ] Add `AGENTS.md`, `docs/PLAN.md`, `docs/DECISIONS.md`
+- [ ] Export script from Metis (plan/menu tables only, no patients) → JSON
+- [ ] Manually review 40–60 menus (empty fields, mixed-up items, extractor errors) and flag valid ones
+- [ ] Define the normalized menu schema (day → meal → dishes → ingredients/quantities) + season tag
+- [ ] Create 15 synthetic personas (allergies, likes, dislikes, goal) in `data/personas/`
+- [ ] BEDCA: parse the 969 XML files into one table (id, name, food group, nutrients per 100 g); commit the script and derived table, not the raw XML (check BEDCA terms of use)
+- [ ] Allergen family mapping: BEDCA food group → allergen family (dairy, fish, shellfish, nuts, egg, gluten cereals, legumes…) + manual exceptions
+
+### Phase 1 — CAG walking skeleton, deployed (~8 h) · theory: review S1–S5
+
+- [ ] Pydantic models: `Profile`, `SuggestionRequest`, `Suggestion`
+- [ ] LiteLLM wrapper (OpenAI only for now) + Instructor for structured output
+- [ ] Jinja2 prompt `suggest_v1.j2` with 2–3 example menus inlined (this is the CAG)
+- [ ] `POST /suggestions` working locally
+- [ ] Ingredient linking: menu ingredient → BEDCA food (embeddings over the 969 names + similarity threshold). Vague items ("bolsa de verduras del Mercadona") or no match → `unknown`, treated as suspicious, never silently passed
+- [ ] Deterministic `allergen_checker` (checks allergen **families**, not words) + `dislike_checker` + ~10 pytest tests
+- [ ] Deploy to Vercel (public URL) with Neon connected
+- [ ] Mini eval: 5 cases + regression case "shellfish allergy → 0 shellfish"
+
+✅ **Milestone:** public URL returning valid suggestions. Everything after this improves it.
+
+### Phase 2 — RAG (~12 h) · theory: S7 (embeddings), S8 (vector DB), S9–S11 (RAG)
+
+- [ ] Structural chunking (1 chunk = 1 meal of a menu, with metadata: meal type, goal, season, allergens)
+- [ ] Embeddings + pgvector table on Neon + idempotent ingestion script
+- [ ] `POST /search` (retrieval with metadata filters: exclude allergens, prefer season)
+- [ ] Replace the inlined menus in the prompt with retrieved ones (CAG → RAG)
+- [ ] Each suggestion cites the menu chunk(s) it is based on; check cited ids were actually retrieved
+- [ ] Abstention: if no retrieved chunk passes a relevance threshold, say so ("not enough similar menus") instead of inventing
+- [ ] Retrieval eval: queries → expected menus, recall@k
+- [ ] Prompt `suggest_v2.j2` and v1 vs v2 comparison (evidence of iteration)
+
+### Phase 3 — Agent (~12 h) · theory: S12 (agents), S13 (orchestration), S14 (multi-agent)
+
+- [ ] Tools: `search_similar_meals`, `lookup_food` (BEDCA nutrients, used to justify suggestions), `check_allergens`
+- [ ] (Optional) Tool `suggest_substitute`: nearest food in the same BEDCA group by nutrient profile, no LLM
+- [ ] Agent loop with function calling
+- [ ] Human-in-the-loop: suggestion stored as draft → `approve` / `reject` with comment
+- [ ] (Optional) Critic that checks allergens, dislikes, goal and season before returning
+- [ ] (Optional) Feedback memory: store reject comments; retrieve relevant past rejections as "lessons" in the prompt. Approved suggestions can be ingested back into the corpus
+- [ ] Enable Claude fallback in LiteLLM
+
+### Phase 4 — Evals (~8 h) · theory: S11 (quality), evals material
+
+- [ ] Golden set of 20–30 cases (personas × meal type × season)
+- [ ] Metrics: allergen violation rate (= 0), dislike violation rate (= 0), season fit, valid format, latency, cost
+- [ ] (Optional) LLM-as-judge calibrated against the nutritionist's rating of ~15 cases
+- [ ] **"Plain ChatGPT" baseline:** same model, simple prompt, no RAG, no deterministic checks. Run the same golden set through both and compare allergen/dislike violations, season fit and the nutritionist's preference ("which looks more like what I would do?"). Table in the README — this answers "why not just use ChatGPT?" with data
+- [ ] Saved baseline + regression script comparing against it
+- [ ] Error → eval case loop: script to turn a bad output into a new golden-set case (human decides the expected result), like the course's `eval/capture_case.py` (S16)
+- [ ] GPT vs Claude comparison on the same suite (table for the README)
+
+### Phase 5 — Production & delivery (~10 h) · theory: S15–S16 (production, LLMOps)
+
+- [ ] Input guardrails (off-domain, prompt injection) and output guardrails
+- [ ] Error handling, timeouts, rate limiting, cost logged per request
+- [ ] (Optional) Exact-match cache in Postgres (see D12)
+- [ ] CI with GitHub Actions: tests + quick evals
+- [ ] Frontend: Next.js + CopilotKit (Gen UI) or Streamlit
+- [ ] Full README with architecture diagram, decisions and limitations
+- [ ] 2–3 min video of the main flow
+- [ ] Branch `finalproject-CM`, tag `v1.0-final-CM`, send the URL
+
+## Indicative calendar (not rigid)
+
+| Week          | Focus                                            |
+| ------------- | ------------------------------------------------ |
+| 07–13 Dec     | Phase 0 + Phase 1                                |
+| 14–20 Dec     | Phase 2                                          |
+| 21–27 Dec     | Phase 2 (wrap-up) + Phase 3 (start) — short week |
+| 28 Dec–03 Jan | Phase 3 — short week                             |
+| 04–10 Jan     | Phase 4                                          |
+| 11–14 Jan     | Phase 5                                          |
+| 15–20 Jan     | Buffer, video, delivery                          |
+
+## If we fall behind: what gets cut (in this order)
+
+1. Custom frontend (keep Swagger or a minimal Streamlit)
+2. LLM-as-judge
+3. Critic / multi-agent
+4. Cache
+5. CI/CD
+6. Full weekly plan
+
+**Required deliverables are never cut.**
+
+## Session log
+
+| Date | Done | Next |
+| ---- | ---- | ---- |
+|      |      |      |
