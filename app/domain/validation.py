@@ -108,3 +108,20 @@ def find_violations(option: MealOption, profile: Profile) -> list[Violation]:
             )
 
     return violations
+
+
+def split_valid(
+    options: list[MealOption], profile: Profile
+) -> tuple[list[MealOption], list[Violation]]:
+    """Separate options that pass every rule from the violations of those that don't."""
+    valid: list[MealOption] = []
+    rejected: list[Violation] = []
+
+    for option in options:
+        violations = find_violations(option, profile)
+        if violations:
+            rejected.extend(violations)
+        else:
+            valid.append(option)
+
+    return valid, rejected

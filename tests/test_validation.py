@@ -1,18 +1,6 @@
-from app.domain.models import Ingredient, MealOption, Profile
+from app.domain.models import Profile
 from app.domain.validation import find_violations, normalize
-
-
-def make_option(title: str, *ingredient_names: str) -> MealOption:
-    """Build a MealOption quickly for tests."""
-    ingredients = []
-    for name in ingredient_names:
-        ingredients.append(Ingredient(name=name, quantity="1 ración"))
-
-    return MealOption(
-        title=title,
-        ingredients=ingredients,
-        rationale="test",
-    )
+from tests.factories import make_option
 
 
 def test_normalize_removes_accents_and_case() -> None:
