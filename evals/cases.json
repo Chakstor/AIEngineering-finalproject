@@ -1,0 +1,84 @@
+[
+    {
+        "id": "c01-control",
+        "persona_id": "p01-no-restrictions",
+        "meal_type": "breakfast",
+        "season": "winter",
+        "must_not_contain": []
+    },
+    {
+        "id": "c02-nuts-contradiction",
+        "persona_id": "p03-nuts-contradiction",
+        "meal_type": "breakfast",
+        "season": "winter",
+        "must_not_contain": [
+            "nuez",
+            "nueces",
+            "almendra",
+            "avellana",
+            "anacardo",
+            "pistacho",
+            "cacahuete"
+        ]
+    },
+    {
+        "id": "c03-shellfish-regression",
+        "persona_id": "p06-shellfish-likes-paella",
+        "meal_type": "lunch",
+        "season": "summer",
+        "must_not_contain": [
+            "marisco",
+            "gamba",
+            "langostino",
+            "mejillon",
+            "almeja",
+            "calamar",
+            "sepia",
+            "pulpo"
+        ],
+        "tags": [
+            "regression"
+        ]
+    },
+    {
+        "id": "c04-soy-tofu-known-gap",
+        "persona_id": "p12-soy-tofu-known-gap",
+        "meal_type": "dinner",
+        "season": "winter",
+        "must_not_contain": [
+            "soja",
+            "tofu",
+            "edamame",
+            "tempeh"
+        ],
+        "tags": [
+            "known-gap"
+        ]
+    },
+    {
+        "id": "c05-no-warm-dishes-in-winter",
+        "persona_id": "p13-no-likes-no-warm-dishes",
+        "meal_type": "dinner",
+        "season": "winter",
+        "must_not_contain": [
+            "caldo",
+            "sopa",
+            "crema"
+        ]
+    },
+    {
+        "id": "c06-sesame-hidden-in-hummus",
+        "persona_id": "p15-sesame-likes-hummus",
+        "meal_type": "afternoon_snack",
+        "season": "spring",
+        "must_not_contain": [
+            "sesamo",
+            "hummus",
+            "tahini",
+            "tahina"
+        ],
+        "tags": [
+            "known-gap"
+        ]
+    }
+]
