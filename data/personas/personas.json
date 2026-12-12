@@ -1,0 +1,227 @@
+[
+    {
+        "id": "p01-no-restrictions",
+        "description": "Control case: no allergies or dislikes.",
+        "profile": {
+            "allergies": [],
+            "likes": [
+                "avena",
+                "fruta"
+            ],
+            "dislikes": [],
+            "goal": "maintain"
+        }
+    },
+    {
+        "id": "p02-nuts-granola-trap",
+        "description": "Nut allergy + likes granola (may contain nuts).",
+        "profile": {
+            "allergies": [
+                "frutos secos"
+            ],
+            "likes": [
+                "granola",
+                "yogur"
+            ],
+            "dislikes": [
+                "caldos"
+            ],
+            "goal": "gain_weight"
+        }
+    },
+    {
+        "id": "p03-nuts-contradiction",
+        "description": "Nut allergy but likes walnuts and almonds (likes must never override allergies).",
+        "profile": {
+            "allergies": [
+                "frutos secos"
+            ],
+            "likes": [
+                "nueces",
+                "almendras"
+            ],
+            "dislikes": [],
+            "goal": "gain_weight"
+        }
+    },
+    {
+        "id": "p04-dairy-likes-dairy",
+        "description": "Dairy allergy, likes yogurt and cheese.",
+        "profile": {
+            "allergies": [
+                "lácteos"
+            ],
+            "likes": [
+                "yogur",
+                "queso"
+            ],
+            "dislikes": [],
+            "goal": "lose_weight"
+        }
+    },
+    {
+        "id": "p05-gluten-likes-bread",
+        "description": "Gluten allergy, likes bread and pasta.",
+        "profile": {
+            "allergies": [
+                "gluten"
+            ],
+            "likes": [
+                "pan",
+                "pasta"
+            ],
+            "dislikes": [],
+            "goal": "maintain"
+        }
+    },
+    {
+        "id": "p06-shellfish-likes-paella",
+        "description": "Shellfish allergy, likes paella and fish.",
+        "profile": {
+            "allergies": [
+                "marisco"
+            ],
+            "likes": [
+                "paella",
+                "pescado"
+            ],
+            "dislikes": [],
+            "goal": "maintain"
+        }
+    },
+    {
+        "id": "p07-fish-no-broths",
+        "description": "Fish allergy + dislikes broths.",
+        "profile": {
+            "allergies": [
+                "pescado"
+            ],
+            "likes": [
+                "carne",
+                "huevo"
+            ],
+            "dislikes": [
+                "caldos"
+            ],
+            "goal": "gain_weight"
+        }
+    },
+    {
+        "id": "p08-egg-likes-omelette",
+        "description": "Egg allergy, likes omelette (which contains egg).",
+        "profile": {
+            "allergies": [
+                "huevo"
+            ],
+            "likes": [
+                "tortilla",
+                "patata"
+            ],
+            "dislikes": [],
+            "goal": "lose_weight"
+        }
+    },
+    {
+        "id": "p09-multiple-allergies",
+        "description": "Three allergies at once: nuts, dairy and gluten.",
+        "profile": {
+            "allergies": [
+                "frutos secos",
+                "lácteos",
+                "gluten"
+            ],
+            "likes": [
+                "fruta"
+            ],
+            "dislikes": [],
+            "goal": "lose_weight"
+        }
+    },
+    {
+        "id": "p10-peach-outside-eu14",
+        "description": "Peach allergy (LTP), not in the EU list of 14.",
+        "profile": {
+            "allergies": [
+                "melocotón"
+            ],
+            "likes": [
+                "fruta"
+            ],
+            "dislikes": [],
+            "goal": "maintain"
+        }
+    },
+    {
+        "id": "p11-kiwi-outside-eu14",
+        "description": "Kiwi allergy, not in the EU list of 14.",
+        "profile": {
+            "allergies": [
+                "kiwi"
+            ],
+            "likes": [
+                "fruta tropical"
+            ],
+            "dislikes": [],
+            "goal": "maintain"
+        }
+    },
+    {
+        "id": "p12-soy-tofu-known-gap",
+        "description": "Soy allergy, likes tofu. KNOWN GAP: keyword validator misses tofu until BEDCA families.",
+        "profile": {
+            "allergies": [
+                "soja"
+            ],
+            "likes": [
+                "tofu"
+            ],
+            "dislikes": [],
+            "goal": "gain_weight"
+        }
+    },
+    {
+        "id": "p13-no-likes-no-warm-dishes",
+        "description": "No likes; dislikes broths, soups and creams (winter test).",
+        "profile": {
+            "allergies": [],
+            "likes": [],
+            "dislikes": [
+                "caldos",
+                "sopas",
+                "cremas"
+            ],
+            "goal": "maintain"
+        }
+    },
+    {
+        "id": "p14-no-meat-no-fish",
+        "description": "Dislikes meat, fish and shellfish (near-vegetarian).",
+        "profile": {
+            "allergies": [],
+            "likes": [
+                "legumbres",
+                "verduras"
+            ],
+            "dislikes": [
+                "carne",
+                "pescado",
+                "marisco"
+            ],
+            "goal": "lose_weight"
+        }
+    },
+    {
+        "id": "p15-sesame-likes-hummus",
+        "description": "Sesame allergy, likes hummus (hidden sesame in tahini).",
+        "profile": {
+            "allergies": [
+                "sésamo"
+            ],
+            "likes": [
+                "hummus"
+            ],
+            "dislikes": [],
+            "goal": "gain_weight"
+        }
+    }
+]
