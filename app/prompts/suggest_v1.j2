@@ -1,0 +1,24 @@
+Propose {{ n_options }} different {{ meal_type }} options for {{ season }}.
+
+HARD CONSTRAINTS (never break these):
+- Allergies, must never appear in any form: {{ profile.allergies | join(", ") or "none" }}
+- Dislikes, must never appear: {{ profile.dislikes | join(", ") or "none" }}
+
+SOFT PREFERENCES (inspiration, not requirements):
+{% if profile.likes %}
+- Likes: {{ profile.likes | join(", ") }}. You may use them, but do NOT include a liked food in every option. At least one option must use none of the liked foods.
+{% endif %}
+- Season: {{ season }}. Prefer seasonal ingredients when natural.
+GOAL: {{ profile.goal }}
+
+VARIETY: each option must be built around a different main ingredient.
+{% if rejected %}
+
+FEEDBACK FROM PREVIOUS ATTEMPT:
+{% for v in rejected %}
+- "{{ v.option_title }}" was rejected: it contains "{{ v.matched }}" ({{ v.kind }}: {{ v.rule }}).
+{% endfor %}
+{% endif %}
+{% if accepted_titles %}
+Already accepted, do not repeat them or reuse their main ingredient: {{ accepted_titles | join(", ") }}
+{% endif %}

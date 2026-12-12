@@ -1,0 +1,49 @@
+import pytest
+
+from app.domain.models import Profile
+from app.prompts.loader import PROMPTS_DIR, render_prompt
+
+
+def find_suggest_versions() -> list[str]:
+    """Every suggest_vX.j2 file in the prompts folder -> ['v1', 'v2', ...]."""
+
+    versions = []
+
+    for path in sorted(PROMPTS_DIR.glob("suggest_v*.j2")):
+        versions.append(path.stem.removeprefix("suggest_"))
+
+    return versions
+
+
+SUGGEST_VERSIONS = find_suggest_versions()
+
+
+def render_suggest(version: str, profile: Profile) -> str:
+    return render_prompt(
+        "suggest",
+        version,
+        n_options=3,
+        meal_type="breakfast",
+        season="winter",
+        profile=profile,
+        rejected=[],
+        accepted_titles=[],
+    )
+
+
+@pytest.mark.parametrize("version", SUGGEST_VERSIONS)
+def test_likes_line_is_omitted_when_there_are_no_likes(version: str) -> None:
+    prompt = render_suggest(version, Profile())
+    assert "Likes" not in prompt
+
+
+@pytest.mark.parametrize("version", SUGGEST_VERSIONS)
+def test_likes_line_is_present_when_there_are_likes(version: str) -> None:
+    prompt = render_suggest(version, Profile(likes=["avena"]))
+    assert "avena" in prompt
+
+
+@pytest.mark.parametrize("version", SUGGEST_VERSIONS)
+def test_no_feedback_block_on_first_attempt(version: str) -> None:
+    prompt = render_suggest(version, Profile())
+    assert "FEEDBACK" not in prompt

@@ -2,10 +2,12 @@ from datetime import date
 
 from pydantic import BaseModel
 
+from app.config import get_settings
 from app.domain.models import MealOption, Season, SuggestionRequest, SuggestionResponse
 from app.domain.season import season_for
 from app.domain.validation import Violation, split_valid
 from app.llm.client import LLMCallInfo, LLMClient
+from app.prompts.loader import render_prompt
 
 SYSTEM_PROMPT = "You help a nutritionist draft meal ideas. Write all content in Spanish."
 MAX_ATTEMPTS = 2
@@ -18,45 +20,32 @@ class SuggestionResult(BaseModel):
     season: Season
     rejected: list[Violation]
     attempts: int
+    prompt_version: str
     meta: LLMCallInfo
 
 
-def build_prompt(request: SuggestionRequest, season: Season, n_options: int) -> str:
-    profile = request.profile
+def build_prompt(
+    request: SuggestionRequest,
+    season: Season,
+    n_options: int,
+    rejected: list[Violation],
+    accepted: list[MealOption],
+) -> str:
+    accepted_titles = []
 
-    return (
-        f"Propose {n_options} different {request.meal_type} options for {season}.\n\n"
-        "HARD CONSTRAINTS (never break these):\n"
-        f"- Allergies, must never appear in any form: {profile.allergies}\n"
-        f"- Dislikes, must never appear: {profile.dislikes}\n\n"
-        "SOFT PREFERENCES (inspiration, not requirements):\n"
-        f"- Likes: {profile.likes}. You may use them, but do NOT include a liked food "
-        "in every option. At least one option must use none of the liked foods.\n"
-        f"- Season: {season}. Prefer seasonal ingredients when natural.\n\n"
-        f"GOAL: {profile.goal}\n\n"
-        "VARIETY: each option must be built around a different main ingredient."
+    for option in accepted:
+        accepted_titles.append(option.title)
+
+    return render_prompt(
+        "suggest",
+        get_settings().suggest_prompt_version,
+        n_options=n_options,
+        meal_type=request.meal_type,
+        season=season,
+        profile=request.profile,
+        rejected=rejected,
+        accepted_titles=accepted_titles,
     )
-
-
-def build_feedback(rejected: list[Violation], accepted: list[MealOption]) -> str:
-    """Explain to the model what went wrong in previous attempts."""
-    lines = ["", "", "FEEDBACK FROM PREVIOUS ATTEMPT:"]
-
-    for violation in rejected:
-        lines.append(
-            f'- "{violation.option_title}" was rejected: it contains "{violation.matched}" '
-            f"({violation.kind}: {violation.rule})"
-        )
-
-    if accepted:
-        titles = []
-        for option in accepted:
-            titles.append(option.title)
-        lines.append(
-            f"Already accepted, do not repeat them or reuse their main ingredient: {titles}"
-        )
-
-    return "\n".join(lines)
 
 
 def suggest_meals(request: SuggestionRequest, client: LLMClient) -> SuggestionResult:
@@ -72,10 +61,7 @@ def suggest_meals(request: SuggestionRequest, client: LLMClient) -> SuggestionRe
         attempts += 1
         missing = request.n_options - len(accepted)
 
-        prompt = build_prompt(request, season, missing)
-
-        if attempts > 1:
-            prompt += build_feedback(rejected, accepted)
+        prompt = build_prompt(request, season, missing, rejected, accepted)
 
         data, info = client.complete_structured(
             system=SYSTEM_PROMPT, prompt=prompt, response_model=SuggestionResponse
@@ -95,4 +81,5 @@ def suggest_meals(request: SuggestionRequest, client: LLMClient) -> SuggestionRe
         rejected=rejected,
         attempts=attempts,
         meta=LLMCallInfo(model=model, cost_usd=round(total_cost, 6), latency_ms=total_latency),
+        prompt_version=get_settings().suggest_prompt_version,
     )
