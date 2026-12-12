@@ -128,19 +128,38 @@ citations to retrieved menus, deterministic allergen/dislike checks and (optiona
 RAG / checks, on the same golden set.
 **Why:** it proves (or disproves) with data that the system adds value over a commercial chat.
 
-### D17 · BEDCA as the food knowledge base (2026-12-03)
+### D17 · Own ingredient table built from BEDCA + LanguaL + Open Food Facts (2026-12-03, revised 2026-12-12)
 
-**Decision:** use BEDCA (969 foods, food groups, nutrients per 100 g) for three things:
+**Decision:** the allergen checker reads **one curated file of our own** (`data/ingredients/ingredients.json`),
+generated offline by a build script that combines several sources. At runtime the API only reads that file.
 
-1. **Ingredient linking + allergen families:** each menu ingredient is linked to a BEDCA food;
-   its food group maps to an allergen family; the allergen checker works on families, not on
-   words ("yogur griego" is caught as dairy).
-2. **`lookup_food` tool:** the agent grounds its justifications in real nutrient data.
-3. **`suggest_substitute` tool (optional):** nearest food in the same group by nutrient vector.
-   **Why:** string matching misses most allergen cases; this makes the core safety guarantee robust.
-   **Known limitations (README):** BEDCA has no allergen field — the group → family mapping is ours;
-   processed foods can hide allergens (traces, compound ingredients); vague items ("bolsa de
-   verduras del Mercadona") cannot be linked and are flagged as `unknown`, never silently passed.
+Sources and what each one gives:
+
+| Source | Gives | Fails at |
+|---|---|---|
+| **Open Food Facts** ingredients taxonomy (ODbL) | Spanish names and synonyms (e.g. "maní" = peanut), ingredient → allergen links using EU categories (peanut separate from tree nuts), inherited through its hierarchy | Compound foods (mayonnaise without egg, hummus/marzipan with nothing), some single items (miso) |
+| **LanguaL** food-source code (facet B) in each BEDCA food, decoded with the LanguaL 2017 thesaurus | Main source of the food (tofu → SOYBEAN, seitan → WHEAT, surimi → FISH); 953 of 969 BEDCA foods have exactly one B code (289 distinct codes) | Only the main ingredient (mayonnaise → sunflower, no egg); some generic codes (tahini → "spice plant"); some data errors ("galletas María" coded as oat); tree groups peanut with tree nuts |
+| **BEDCA** | Canonical list of foods, Spanish names, nutrients per 100 g (for `lookup_food` and substitutions) | **81% of foods have no food group** (787/969) — group-based rules do not work |
+| **Manual overrides** reviewed by the nutritionist | Compound foods and corrections (mayonnaise → egg, hummus → sesame, marzipan → tree nuts, bechamel → gluten) | — |
+
+Each row stores: name, Spanish synonyms, allergens (EU 14 + own families), **the source of every allergen**,
+BEDCA id (for nutrients) and a review status (`auto` = sources agree, `needs_review` = sources disagree,
+`manual` = set by a person). Merge rule: **union of all sources** (a false positive is safer than a missed
+allergen); manual overrides win; disagreements go to the nutritionist's review list. Runtime layers: own table
+→ keyword safety net → ingredient not found = `unknown`, flagged for review (e.g. hummus is not in BEDCA).
+
+**Why:** no official EU dataset maps foods to allergens (the regulation only defines the 14 categories), and no
+single open source is complete; combining them with provenance makes every label traceable instead of guessed.
+
+**Discarded:** mapping allergens from BEDCA food groups (most foods have no group — the original version of this
+decision assumed otherwise after checking a single file).
+
+**Licences (not legal advice):** BEDCA and LanguaL raw files are not committed (no open licence). Open Food
+Facts is ODbL: attribute it in the README and publish our derived table under ODbL. Source versions are recorded
+(Open Food Facts taxonomy as of 2026-12-11, LanguaL 2017).
+
+**Also from BEDCA:** `lookup_food` tool (nutrients ground the agent's justifications) and optional
+`suggest_substitute` tool (nearest food in the same source family by nutrient vector).
 
 ### D18 · No calorie counting for now (2026-12-03)
 

@@ -6,8 +6,8 @@
 ## Current status
 
 - **Phase:** 1 — CAG walking skeleton (in progress; data tasks of phase 0 still pending)
-- **Last step done:** step 8a — service validates options, retries once with feedback, returns `rejected` and `attempts`.
-- **Next step:** step 8b — service tests with a fake LLM client; then Jinja2 prompt templates; ask for the exported menus.
+- **Last step done:** steps 9–13 — Jinja2 prompt templates, Vercel deploy, API key protection, 15 synthetic personas, mini eval (4/6: the two known gaps fail as expected). Researched allergen sources (D17 revised).
+- **Next step:** extend the provisional keyword map (all EU 14, peanut separate, crustaceans/molluscs split, tofu/miso → soy, tahini/hummus → sesame) and re-run the eval (target 6/6); ask the nutritionist for the exported menus.
 - **Blockers:** —
 
 ## Key facts
@@ -15,7 +15,8 @@
 - Deadline: **Wed 20/01/2027** (last session of the master). Internal target: **done by 14/01**, leaving a buffer.
 - Final branch: `finalproject-CM` · Tag: `v1.0-final-CM` · README with diagram.
 - Start: Mon 07/12/2026. Availability: Mon–Fri 1–2 h, weekends 2–3 h (~10–14 h/week).
-  Near-off days: 24, 25, 31 Dec and 1 Jan.
+  Near-off days: 24, 25, 31 Dec and 1 Jan. Pending days off from work can be used for phase 3 or the final buffer.
+- Hours check (11/12): ~60–68 h project + ~12–15 h theory left vs ~60–70 h available at 2 h/day → plan to cut 1–2 optional items (custom frontend first). Review every Friday.
 - Remaining live sessions: S14 (09/12), S15 (16/12), break 17/12–12/01, S16 (13/01), S17 (20/01).
 
 ## Deliverables (from the master's guide)
@@ -57,7 +58,7 @@ fresh ones — **but dislikes always win** (winter + "no broths" → no broths).
 
 Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading the session branch code.
 
-### Phase 0 — Setup & data (~8 h) · theory: S6 (data analysis & normalization)
+### Phase 0 — Setup & data (~10–13 h) · theory: S6 (data analysis & normalization)
 
 - [x] Create repo, `uv init`, FastAPI with `GET /health`, `.env.example`, `.gitignore` (incl. `data/menus/`)
 - [x] Add `AGENTS.md`, `docs/PLAN.md`, `docs/DECISIONS.md`
@@ -65,10 +66,10 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 - [ ] Manually review 40–60 menus (empty fields, mixed-up items, extractor errors) and flag valid ones
 - [ ] Define the normalized menu schema (day → meal → dishes → ingredients/quantities) + season tag
 - [ ] Create 15 synthetic personas (allergies, likes, dislikes, goal) in `data/personas/`
-- [ ] BEDCA: parse the 969 XML files into one table (id, name, food group, nutrients per 100 g); commit the script and derived table, not the raw XML (check BEDCA terms of use)
-- [ ] Allergen family mapping: BEDCA food group (+ LanguaL source facet when the group is not enough) → allergen family + manual exceptions. Base taxonomy = the **14 EU mandatory allergens** (Reg. 1169/2011, Annex II): gluten cereals, crustaceans, egg, fish, peanut, soy, milk, tree nuts, celery, mustard, sesame, sulphites, lupin, molluscs. Extendable with own families (e.g. Rosaceae fruits / LTP) if the nutritionist finds it useful
+- [ ] BEDCA: parse the 969 XML files into one table (id, Spanish/English name, LanguaL codes, scientific name, nutrients per 100 g); commit the script, not the raw XML
+- [ ] Allergen taxonomy: the **14 EU mandatory allergens** (Reg. 1169/2011, Annex II): gluten cereals, crustaceans, egg, fish, peanut, soy, milk, tree nuts, celery, mustard, sesame, sulphites, lupin, molluscs. Extendable with own families (e.g. Rosaceae fruits / LTP) if the nutritionist finds it useful
 - [ ] "May contain" warnings: compound products that *can* carry an allergen but not always (granola, muesli, sliced bread, cold cuts, sauces, chocolate…) → option kept but flagged with a warning ("granola may contain tree nuts: check the label"), not rejected. Third state besides valid/rejected; decision stays with the nutritionist. Add as eval case (found in manual test: granola vs nut allergy)
-- [ ] Fix the provisional keyword map in `app/domain/validation.py`: add soy, celery, mustard, sesame, sulphites, lupin; split "marisco" into crustaceans and molluscs (as in the regulation). Keep keywords as a second safety net next to BEDCA families
+- [ ] Fix the provisional keyword map in `app/domain/validation.py`: add soy, celery, mustard, sesame, sulphites, lupin; peanut separate from tree nuts; split "marisco" into crustaceans and molluscs (as in the regulation); tofu/miso/edamame → soy, tahini/hummus → sesame. Keeps working as the safety net once the ingredient table exists
 - [ ] README: explain the 14 are a labelling obligation, not a complete list — any recorded allergy is enforced (free text fallback); cross-reactivity decisions stay with the nutritionist
 
 ### Phase 1 — CAG walking skeleton, deployed (~8 h) · theory: review S1–S5
@@ -77,14 +78,18 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 - [x] LiteLLM wrapper (OpenAI only for now) + Instructor for structured output
 - [ ] Jinja2 prompt `suggest_v1.j2` with 2–3 example menus inlined (this is the CAG)
 - [x] `POST /suggestions` working locally
-- [ ] Ingredient linking: menu ingredient → BEDCA food (embeddings over the 969 names + similarity threshold). Vague items ("bolsa de verduras del Mercadona") or no match → `unknown`, treated as suspicious, never silently passed
-- [~] Deterministic allergen + dislike checks + pytest tests (done with provisional keywords; switch to allergen **families** with BEDCA)
-- [ ] Deploy to Vercel (public URL) with Neon connected
-- [ ] Mini eval: 5 cases + regression case "shellfish allergy → 0 shellfish"
+- [x] Deterministic allergen + dislike checks + pytest tests (provisional keywords; the ingredient table replaces them in phase 2)
+- [x] Deploy to Vercel (public URL), protected with `X-API-Key` (Neon connection comes with RAG in phase 2)
+- [x] Mini eval: 6 cases with independent `must_not_contain` checks + regression case "shellfish allergy → 0 shellfish" (`uv run python -m evals.run`)
 
 ✅ **Milestone:** public URL returning valid suggestions. Everything after this improves it.
 
-### Phase 2 — RAG (~12 h) · theory: S7 (embeddings), S8 (vector DB), S9–S11 (RAG)
+### Phase 2 — RAG (~15–17 h) · theory: S7 (embeddings), S8 (vector DB), S9–S11 (RAG)
+
+- [ ] Ingredient table (D17): build script combining Open Food Facts taxonomy + LanguaL B codes from BEDCA + manual overrides → `data/ingredients/ingredients.json` with synonyms, allergens, source per allergen, BEDCA id, review status; export a spreadsheet of `needs_review` rows for the nutritionist
+- [ ] Ingredient linking: menu/suggestion ingredient → table row (exact synonym match first, then embeddings + similarity threshold). Vague items ("bolsa de verduras del Mercadona") or no match → `unknown`, flagged, never silently passed
+- [ ] Allergen checker reads the table (keywords stay as safety net); known-gap eval cases (c04 soy/tofu, c06 sesame/hummus) must keep passing
+- [ ] README: attribute Open Food Facts (ODbL) and list source versions
 
 - [ ] Structural chunking (1 chunk = 1 meal of a menu, with metadata: meal type, goal, season, allergens)
 - [ ] Embeddings + pgvector table on Neon + idempotent ingestion script
