@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     llm_primary_model: str = "openai/gpt-4o-mini"
     suggest_prompt_version: str = "v1"
     database_url: SecretStr | None = None
+    service_api_key: SecretStr | None = None
 
 
 @lru_cache
