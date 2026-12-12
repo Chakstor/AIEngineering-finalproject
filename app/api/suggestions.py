@@ -1,14 +1,15 @@
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
+from app.api.security import require_api_key
 from app.domain.models import SuggestionRequest
 from app.llm.client import get_llm_client
 from app.services.suggestions import SuggestionResult, suggest_meals
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(tags=["suggestions"])
+router = APIRouter(tags=["suggestions"], dependencies=[Depends(require_api_key)])
 
 
 @router.post("/suggestions", response_model=SuggestionResult)
