@@ -5,48 +5,141 @@ from pydantic import BaseModel
 
 from app.domain.models import MealOption, Profile
 
-# Temporary keyword map. Will be replaced by BEDCA allergen families (see D17).
-# Keys and keywords are normalized: lowercase, no accents.
-ALLERGEN_KEYWORDS: dict[str, list[str]] = {
-    "frutos secos": [
+# Provisional keyword safety net (see D17).
+# The ingredient table replaces it as the main check in phase 2.
+# Everything is normalized: lowercase, no accents.
+
+# The 14 EU allergen families (Reg. 1169/2011, Annex II) and their keywords.
+FAMILY_KEYWORDS: dict[str, list[str]] = {
+    "gluten": [
+        "gluten",
+        "trigo",
+        "espelta",
+        "kamut",
+        "cebada",
+        "centeno",
+        "avena",
+        "pan",
+        "pasta",
+        "harina",
+        "semola",
+        "cuscus",
+        "bulgur",
+        "seitan",
+        "galleta",
+        "bizcocho",
+        "rebozado",
+        "empanado",
+    ],
+    "crustaceos": [
+        "marisco",
+        "gamba",
+        "langostino",
+        "cigala",
+        "bogavante",
+        "langosta",
+        "cangrejo",
+        "necora",
+        "centollo",
+        "carabinero",
+        "percebe",
+    ],
+    "moluscos": [
+        "marisco",
+        "mejillon",
+        "almeja",
+        "berberecho",
+        "calamar",
+        "chipiron",
+        "pulpo",
+        "sepia",
+        "ostra",
+        "vieira",
+        "navaja",
+        "caracol",
+    ],
+    "huevo": ["huevo", "clara", "yema", "mayonesa", "tortilla", "alioli", "merengue", "flan"],
+    "pescado": [
+        "pescado",
+        "merluza",
+        "salmon",
+        "atun",
+        "bacalao",
+        "sardina",
+        "boqueron",
+        "anchoa",
+        "caballa",
+        "lubina",
+        "dorada",
+        "rape",
+        "trucha",
+        "bonito",
+        "surimi",
+    ],
+    "cacahuete": ["cacahuete", "cacahuate", "mani"],
+    "soja": ["soja", "soya", "tofu", "tempeh", "edamame", "miso", "tamari"],
+    "lacteos": [
+        "leche",
+        "lacteo",
+        "yogur",
+        "queso",
+        "nata",
+        "mantequilla",
+        "kefir",
+        "requeson",
+        "cuajada",
+        "bechamel",
+        "natillas",
+        "helado",
+    ],
+    "frutos de cascara": [
+        "frutos secos",
         "nuez",
         "nueces",
         "almendra",
         "avellana",
         "anacardo",
         "pistacho",
-        "cacahuete",
-        "mani",
         "pinon",
         "macadamia",
         "pecana",
+        "mazapan",
+        "turron",
     ],
-    "lacteos": ["leche", "yogur", "queso", "nata", "mantequilla", "kefir", "requeson"],
-    "marisco": [
-        "marisco",
-        "gamba",
-        "langostino",
-        "mejillon",
-        "almeja",
-        "calamar",
-        "pulpo",
-        "sepia",
-        "cangrejo",
-        "berberecho",
-    ],
-    "pescado": ["pescado", "merluza", "salmon", "atun", "bacalao", "sardina", "boqueron"],
-    "huevo": ["huevo", "clara", "yema", "mayonesa", "tortilla"],
-    "gluten": [
-        "gluten",
-        "trigo",
-        "pan",
-        "pasta",
-        "harina",
-        "cebada",
-        "centeno",
-        "cuscus",
-        "seitan",
-    ],
+    "apio": ["apio"],
+    "mostaza": ["mostaza"],
+    "sesamo": ["sesamo", "tahini", "tahin", "hummus"],
+    "sulfitos": ["sulfito", "vino", "vinagre"],
+    "altramuces": ["altramuz", "altramuces"],
+}
+
+# How a person may write an allergy -> which families it covers.
+ALLERGY_ALIASES: dict[str, list[str]] = {
+    "gluten": ["gluten"],
+    "celiaquia": ["gluten"],
+    "trigo": ["gluten"],
+    "crustaceos": ["crustaceos"],
+    "moluscos": ["moluscos"],
+    "marisco": ["crustaceos", "moluscos"],
+    "huevo": ["huevo"],
+    "huevos": ["huevo"],
+    "pescado": ["pescado"],
+    "cacahuete": ["cacahuete"],
+    "cacahuetes": ["cacahuete"],
+    "mani": ["cacahuete"],
+    "soja": ["soja"],
+    "soya": ["soja"],
+    "lacteos": ["lacteos"],
+    "leche": ["lacteos"],
+    "lactosa": ["lacteos"],
+    "frutos secos": ["frutos de cascara", "cacahuete"],
+    "frutos de cascara": ["frutos de cascara"],
+    "apio": ["apio"],
+    "mostaza": ["mostaza"],
+    "sesamo": ["sesamo"],
+    "sulfitos": ["sulfitos"],
+    "altramuces": ["altramuces"],
+    "altramuz": ["altramuces"],
 }
 
 
@@ -66,9 +159,20 @@ def normalize(text: str) -> str:
 
 
 def keywords_for_allergy(allergy: str) -> list[str]:
-    """Known allergy -> its keywords. Unknown allergy -> the word itself."""
-    key = normalize(allergy)
-    return ALLERGEN_KEYWORDS.get(key, [key])
+    """Allergy label -> keywords of every family it covers. Unknown label -> the word itself."""
+    label = normalize(allergy)
+    families = ALLERGY_ALIASES.get(label)
+
+    if families is None:
+        return [label]
+
+    keywords: list[str] = []
+    for family in families:
+        for keyword in FAMILY_KEYWORDS[family]:
+            if keyword not in keywords:
+                keywords.append(keyword)
+
+    return keywords
 
 
 def singular(term: str) -> str:

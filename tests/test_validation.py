@@ -51,3 +51,42 @@ def test_plant_milk_is_flagged_as_dairy_on_purpose() -> None:
     option = make_option("Porridge", "copos de avena", "leche de avena")
     violations = find_violations(option, Profile(allergies=["lácteos"]))
     assert len(violations) == 1
+
+
+def test_soy_allergy_catches_tofu() -> None:
+    option = make_option("Salteado de tofu", "tofu", "brócoli")
+    violations = find_violations(option, Profile(allergies=["soja"]))
+    assert violations[0].matched == "tofu"
+
+
+def test_sesame_allergy_catches_hummus() -> None:
+    option = make_option("Hummus con zanahoria", "hummus", "zanahoria")
+    violations = find_violations(option, Profile(allergies=["sésamo"]))
+    assert len(violations) == 1
+
+
+def test_mani_is_treated_as_peanut() -> None:
+    option = make_option("Tostada con crema de cacahuete", "pan integral", "crema de cacahuete")
+    violations = find_violations(option, Profile(allergies=["maní"]))
+    assert len(violations) == 1
+
+
+def test_shellfish_label_covers_crustaceans_and_molluscs() -> None:
+    profile = Profile(allergies=["marisco"])
+    assert len(find_violations(make_option("Gambas al ajillo", "gamba"), profile)) == 1
+    assert len(find_violations(make_option("Mejillones al vapor", "mejillón"), profile)) == 1
+
+
+def test_crustacean_allergy_does_not_flag_molluscs() -> None:
+    option = make_option("Mejillones al vapor", "mejillón", "limón")
+    assert find_violations(option, Profile(allergies=["crustáceos"])) == []
+
+
+def test_tree_nut_allergy_does_not_flag_peanut() -> None:
+    option = make_option("Tostada con crema de cacahuete", "pan integral", "crema de cacahuete")
+    assert find_violations(option, Profile(allergies=["frutos de cáscara"])) == []
+
+
+def test_gluten_includes_oats_as_in_eu_regulation() -> None:
+    option = make_option("Porridge", "copos de avena", "manzana")
+    assert len(find_violations(option, Profile(allergies=["gluten"]))) == 1
