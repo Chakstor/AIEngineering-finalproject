@@ -35,7 +35,7 @@ def test_suggestions_without_key_is_rejected() -> None:
 
 @pytest.mark.usefixtures("production_with_key")
 def test_suggestions_with_wrong_key_is_rejected() -> None:
-    response = client.post("/suggestions", json={})
+    response = client.post("/suggestions", json={}, headers={"X-API-Key": "wrong"})
     assert response.status_code == 401
 
 
@@ -51,6 +51,6 @@ def test_production_without_configured_key_fails_closed(monkeypatch: pytest.Monk
     get_settings.cache_clear()
 
     response = client.post("/suggestions", json={})
+    get_settings.cache_clear()
 
     assert response.status_code == 503
-    get_settings.cache_clear()
