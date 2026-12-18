@@ -37,6 +37,8 @@ class CaseResult(BaseModel):
     complete: bool
     forbidden_found: list[str]
     rejected_by_validator: int
+    rejected_reasons: list[str] = Field(default_factory=list)
+    rejected_details: list[str] = Field(default_factory=list)
     attempts: int
     cost_usd: float
     latency_ms: int
@@ -85,6 +87,14 @@ def run_case(case: EvalCase, persona: Persona) -> CaseResult:
     for option in result.options:
         titles.append(option.title)
 
+    reasons = []
+    details = []
+    for violation in result.rejected:
+        reasons.append(f"{violation.kind}:{violation.rule}")
+        details.append(
+            f'"{violation.option_title}" → {violation.kind}:{violation.rule} ({violation.matched})'
+        )
+
     return CaseResult(
         case_id=case.id,
         tags=case.tags,
@@ -92,6 +102,8 @@ def run_case(case: EvalCase, persona: Persona) -> CaseResult:
         complete=complete,
         forbidden_found=forbidden,
         rejected_by_validator=len(result.rejected),
+        rejected_reasons=reasons,
+        rejected_details=details,
         attempts=result.attempts,
         cost_usd=result.meta.cost_usd,
         latency_ms=result.meta.latency_ms,
@@ -137,6 +149,9 @@ def print_summary(results: list[CaseResult]) -> None:
             line += f"  ERROR: {r.error}"
         print(line)
 
+        for detail in r.rejected_details:
+            print(f"     ✗ {detail}")
+
         if r.passed:
             passed += 1
 
@@ -153,6 +168,57 @@ def print_summary(results: list[CaseResult]) -> None:
         f"Avg latency: {avg_latency} ms"
     )
 
+    metrics = compute_metrics(results)
+    reasons = []
+    for reason, count in metrics["rejections_by_reason"].items():
+        reasons.append(f"{reason}={count}")
+
+    print(f"Completion rate:        {metrics['completion_rate']:.0%}")
+    print(f"First-attempt success:  {metrics['first_attempt_success_rate']:.0%}")
+    print(f"Avg attempts:           {metrics['avg_attempts']:.2f}")
+    print(f"Accepted options:       {metrics['accepted_options']}")
+    print(f"Cost per accepted opt.: ${metrics['cost_per_accepted_option_usd']:.6f}")
+    print(f"Rejections by reason:   {', '.join(reasons) or 'none'}")
+
+
+def compute_metrics(results: list[CaseResult]) -> dict:
+    """Aggregate metrics of an eval run (no LLM calls: testable with fake results)."""
+
+    total = len(results)
+    complete = 0
+    first_attempt = 0
+    attempts_total = 0
+    accepted_options = 0
+    cost_total = 0.0
+    latency_total = 0
+    reasons: dict[str, int] = {}
+
+    for r in results:
+        if r.complete:
+            complete += 1
+            if r.attempts == 1:
+                first_attempt += 1
+        attempts_total += r.attempts
+        accepted_options += len(r.option_titles)
+        cost_total += r.cost_usd
+        latency_total += r.latency_ms
+        for reason in r.rejected_reasons:
+            reasons[reason] = reasons.get(reason, 0) + 1
+
+    return {
+        "cases": total,
+        "completion_rate": complete / total if total else 0.0,
+        "first_attempt_success_rate": first_attempt / total if total else 0.0,
+        "avg_attempts": attempts_total / total if total else 0.0,
+        "accepted_options": accepted_options,
+        "cost_total_usd": round(cost_total, 6),
+        "cost_per_accepted_option_usd": (
+            round(cost_total / accepted_options, 6) if accepted_options else 0.0
+        ),
+        "avg_latency_ms": latency_total // total if total else 0,
+        "rejections_by_reason": reasons,
+    }
+
 
 def save_report(results: list[CaseResult]) -> Path:
     settings = get_settings()
@@ -168,6 +234,7 @@ def save_report(results: list[CaseResult]) -> Path:
         "created_at": timestamp,
         "model": settings.llm_primary_model,
         "prompt_version": settings.suggest_prompt_version,
+        "metrics": compute_metrics(results),
         "results": results_data,
     }
 
