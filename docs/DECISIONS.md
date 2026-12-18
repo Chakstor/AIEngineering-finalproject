@@ -207,3 +207,22 @@ and fructose: amount matters; lactose-free dairy is fine) and **coeliac disease*
 foods outside the EU 14.
 **Why:** the real menus treat them differently: lactose intolerance gets lactose-free cheese, a milk
 allergy would not. For now `allergies` is one list and validated strictly, which is the safe side.
+
+### D22 · Held-out menus for evaluation (2026-12-18)
+
+**Decision:** 8 of the 47 real menus are reserved for evaluation (`data/eval_holdout.json`): P004, P010,
+P015, P020, P024, P031, P035, P037. They are never used as CAG examples, never indexed for RAG and never
+used while developing prompts. Selection criteria: one plan per group that has several plans, plus one
+extra from the largest group (weight loss); spread across seasons; never the CAG plans; never a plan that
+is the only one of its kind (vegan, low-FODMAP, no seafood, fish, egg, fructose, multi-restriction,
+diabetes), so the RAG keeps at least one example of every case.
+**Why:** to measure whether the system generalises to a patient it has not seen, which is the real use.
+If a held-out menu were indexed, retrieval would return its own dishes and the evaluation would look
+perfect while proving nothing (data leakage).
+**Known limitation:** the nutritionist reuses dishes across plans. Measured on text (2026-12-18): of 151
+distinct held-out dishes, 7 are identical to a development dish and 6 share at least 70% of their words;
+91% are new. Text overlap misses dishes with the same idea in other words: to be re-measured with
+embeddings in phase 2.
+**After delivery:** the held-out menus are added to the RAG index for real use (no more measurements
+depend on them).
+

@@ -89,16 +89,21 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 - [ ] Ingredient table (D17): build script combining Open Food Facts taxonomy + LanguaL B codes from BEDCA + manual overrides → `data/ingredients/ingredients.json` with synonyms, allergens, source per allergen, BEDCA id, review status; export a spreadsheet of `needs_review` rows for the nutritionist
 - [ ] Ingredient linking: menu/suggestion ingredient → table row (exact synonym match first, then embeddings + similarity threshold). Vague items ("bolsa de verduras del Mercadona") or no match → `unknown`, flagged, never silently passed
 - [ ] Allergen checker reads the table (keywords stay as safety net); known-gap eval cases (c04 soy/tofu, c06 sesame/hummus) must keep passing
+- [ ] `free_from` field per ingredient in the LLM output (`{"name": "pan", "free_from": ["gluten"]}`), accepted only if the table row allows it (`allowed_free_from`) and only for safe restrictions (gluten/coeliac, lactose intolerance; never milk or wheat allergy). Fixes the "pan sin gluten" false positive without parsing text
+- [ ] Allergen certainty per table row: `confirmed` / `possible` (depends on the recipe, e.g. hummus usually has tahini) / `unknown`
+- [ ] Check the `rationale` too (it can suggest extra ingredients), once checks use structured data
 - [ ] README: attribute Open Food Facts (ODbL) and list source versions
 
-- [ ] Structural chunking (1 chunk = 1 meal of a menu, with metadata: meal type, goal, season, allergens)
+- [ ] Structural chunking (1 chunk = 1 meal of a menu, with metadata: meal type, goal, season, allergens). Ingredients and `free_from` extracted once per dish by an LLM at indexing time, reviewed
+- [ ] Ingestion skips the held-out menus in `data/eval_holdout.json` (D22)
+- [ ] Re-measure held-out vs development similarity with embeddings (text overlap gave 91% new dishes)
 - [ ] Embeddings + pgvector table on Neon + idempotent ingestion script
 - [ ] `POST /search` (retrieval with metadata filters: exclude allergens, prefer season)
 - [ ] Replace the inlined menus in the prompt with retrieved ones (CAG → RAG)
 - [ ] Each suggestion cites the menu chunk(s) it is based on; check cited ids were actually retrieved
 - [ ] Abstention: if no retrieved chunk passes a relevance threshold, say so ("not enough similar menus") instead of inventing
 - [ ] Retrieval eval: queries → expected menus, recall@k
-- [ ] Prompt `suggest_v2.j2` and v1 vs v2 comparison (evidence of iteration)
+- [x] Prompt `suggest_v2.j2` and v1 vs v2 comparison (evidence of iteration) — done with the CAG in phase 1
 
 ### Phase 3 — Agent (~12 h) · theory: S12 (agents), S13 (orchestration), S14 (multi-agent)
 
@@ -112,10 +117,11 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 
 ### Phase 4 — Evals (~8 h) · theory: S11 (quality), evals material
 
-- [ ] Golden set of 20–30 cases (personas × meal type × season)
+- [ ] Golden set of 15–20 cases (personas × meal type × season), plus cases built from the held-out menus (D22)
 - [ ] Metrics: allergen violation rate (= 0), dislike violation rate (= 0), season fit, valid format, latency, cost
 - [ ] Variety metrics: % of responses where every option uses a liked food (likes overuse), and number of distinct main ingredients across options
 - [ ] (Optional) LLM-as-judge calibrated against the nutritionist's rating of ~15 cases
+- [ ] Product metric: % of suggestions the nutritionist approves without changes, on a sample (plus review time if easy to note)
 - [ ] **"Plain ChatGPT" baseline:** same model, simple prompt, no RAG, no deterministic checks. Run the same golden set through both and compare allergen/dislike violations, season fit and the nutritionist's preference ("which looks more like what I would do?"). Table in the README — this answers "why not just use ChatGPT?" with data
 - [ ] Saved baseline + regression script comparing against it
 - [ ] Error → eval case loop: script to turn a bad output into a new golden-set case (human decides the expected result), like the course's `eval/capture_case.py` (S16)
@@ -125,6 +131,7 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 
 - [ ] Input guardrails (off-domain, prompt injection) and output guardrails
 - [ ] Error handling, timeouts, rate limiting, cost logged per request
+- [ ] Tracing: store each prompt and full LLM response (incl. rejected options) as JSON logs or with a tool like Langfuse
 - [ ] (Optional) Exact-match cache in Postgres (see D12)
 - [ ] CI with GitHub Actions: tests + quick evals
 - [ ] Frontend: Next.js + CopilotKit (Gen UI) or Streamlit
@@ -153,6 +160,9 @@ Collected while reviewing the real menus. Each one is optional; none blocks a de
 - **Eval cases from the menus:** known keyword false positives — "nuez moscada" (nutmeg is not a tree
   nut), "yogur de coco" (plant yogurt, no milk); multi-restriction profile (no dairy, egg white, peas,
   red pepper, yeast).
+- **Held-out menus back into the RAG** once the nutritionist uses the system for real (D22).
+- **Variety helper for the nutritionist:** detect dishes she repeats across patients (embeddings) and
+  suggest alternatives.
 - **Questions for the nutritionist:** is lactose-free dairy always fine for lactose intolerance? Does
   she want her own list of allowed fruits for fructose intolerance?
 
@@ -185,3 +195,4 @@ Collected while reviewing the real menus. Each one is optional; none blocks a de
 | --------- | ---------------------------------------------------------------------------------------- | ---------------------------- |
 | 13–15 Dec | Menu index, selection and extraction (47 plans to JSON), reviewed with the nutritionist  | Docs update, then CAG prompt |
 | 16–18 Dec | CAG: prompt v2 with real examples. Eval v1 vs v2: both 6/6, v2 +25% cost, style closer to the nutritionist (judged by reading; not measured yet) | Phase 2: ingredient table |
+| 18 Dec    | Dislike plurals fixed, allergen keyword audit (+ aliases), eval metrics and rejected details, 8 held-out menus (D22) | Phase 2: ingredient table |

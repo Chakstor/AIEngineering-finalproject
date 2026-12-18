@@ -1,0 +1,13 @@
+{
+  "holdout": [
+    "P004",
+    "P010",
+    "P015",
+    "P020",
+    "P024",
+    "P031",
+    "P035",
+    "P037"
+  ],
+  "reason": "Kept out of CAG examples, RAG index and prompt development; used only for evaluation (D22)."
+}
