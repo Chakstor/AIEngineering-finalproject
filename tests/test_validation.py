@@ -1,6 +1,40 @@
+import pytest
+
 from app.domain.models import Profile
-from app.domain.validation import find_violations, normalize
+from app.domain.validation import find_violations, find_violations_in_text, normalize
 from tests.factories import make_option
+
+
+@pytest.mark.parametrize(
+    "dislike, text",
+    [
+        ("nueces", "Yogur con nuez"),
+        ("nueces", "Yogur con nueces"),
+        ("nuez", "Yogur con nueces"),
+        ("champiñones", "Revuelto de champiñón"),
+        ("champiñón", "Revuelto de champiñones"),
+        ("limones", "Agua con limón"),
+        ("dulces", "Algo dulce"),
+        ("uvas", "Uva y queso"),
+        ("ajos", "Pollo al ajo"),
+        ("tomates", "Ensalada de tomate"),
+        ("arroz", "Arroces variados"),
+    ],
+)
+def test_dislike_is_found_in_singular_and_plural(dislike: str, text: str) -> None:
+    violations = find_violations_in_text(text, "T001 lunes", Profile(dislikes=[dislike]))
+    assert len(violations) == 1
+
+
+def test_short_dislike_does_not_match_inside_other_words() -> None:
+    violations = find_violations_in_text("Pechuga a la plancha", "T001", Profile(dislikes=["pez"]))
+    assert violations == []
+
+
+def test_coles_matches_chocolate_known_false_positive() -> None:
+    """Known false positive: 'col' is inside 'chocolate'. Accepted (safe side)."""
+    violations = find_violations_in_text("Onza de chocolate", "T001", Profile(dislikes=["coles"]))
+    assert len(violations) == 1
 
 
 def test_normalize_removes_accents_and_case() -> None:

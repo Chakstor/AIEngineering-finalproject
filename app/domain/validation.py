@@ -177,14 +177,32 @@ def keywords_for_allergy(allergy: str) -> list[str]:
     return keywords
 
 
-def singular(term: str) -> str:
-    """Naive singular for spanish dislikes: 'caldos' -> 'caldo'."""
-    word = normalize(term)
-    return word[:-1] if word.endswith("s") else word
+def dislike_variants(dislike: str) -> list[str]:
+    """The dislike as written plus likely singular/plural forms: 'nueces' -> nueces, nuez, nuec."""
+
+    word = normalize(dislike)
+    candidates = [word]
+
+    if word.endswith("ces"):
+        candidates.append(word[:-3] + "z")  # nueces -> nuez
+    if word.endswith("es"):
+        candidates.append(word[:-2])  # champinones -> champinon
+    if word.endswith("s"):
+        candidates.append(word[:-1])  # uvas -> uva
+    if word.endswith("z") and len(word) >= 4:
+        candidates.append(word[:-1] + "c")  # nuez -> nuec (finds 'nueces') not 'pez' -> 'pec'
+
+    variants: list[str] = []
+    for candidate in candidates:
+        if len(candidate) >= 3 and candidate not in variants:
+            variants.append(candidate)
+
+    return variants
 
 
 def option_text(option: MealOption) -> str:
     """Everything we check in an option: title and ingredient names, normalized"""
+
     parts = [option.title]
     for ingredient in option.ingredients:
         parts.append(ingredient.name)
@@ -206,11 +224,12 @@ def find_violations_in_text(text: str, title: str, profile: Profile) -> list[Vio
                 break
 
     for dislike in profile.dislikes:
-        term = singular(dislike)
-        if term in normalized:
-            violations.append(
-                Violation(option_title=title, kind="dislike", rule=dislike, matched=term)
-            )
+        for variant in dislike_variants(dislike):
+            if variant in normalized:
+                violations.append(
+                    Violation(option_title=title, kind="dislike", rule=dislike, matched=variant)
+                )
+                break
 
     return violations
 
@@ -225,6 +244,7 @@ def split_valid(
     options: list[MealOption], profile: Profile
 ) -> tuple[list[MealOption], list[Violation]]:
     """Separate options that pass every rule from the violations of those that don't."""
+
     valid: list[MealOption] = []
     rejected: list[Violation] = []
 
