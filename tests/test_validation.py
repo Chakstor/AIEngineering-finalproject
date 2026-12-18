@@ -41,6 +41,42 @@ def test_normalize_removes_accents_and_case() -> None:
     assert normalize(" Lácteos ") == "lacteos"
 
 
+@pytest.mark.parametrize(
+    "allergy, text",
+    [
+        ("sesamo", "Pan con ajonjolí"),
+        ("ajonjolí", "Tostada con hummus"),
+        ("pescado", "Pez espada a la plancha"),
+        ("pescado", "Peces variados"),
+        ("marisco", "Arroz con camarones"),
+        ("camarones", "Cóctel de gambas"),
+        ("frutos secos", "Un fruto seco al día"),
+        ("frutos secos", "Nueces de Brasil"),
+        ("frutos secos", "Nuez de macadamia"),
+        ("nuez", "Yogur con almendras"),
+        ("cacahuete", "Tostada con crema de maní"),
+        ("altramuces", "Harina de lupino"),
+        ("gluten", "Couscous con verduras"),
+        ("leche", "Batido de whey"),
+        ("leche", "Contiene caseinato"),
+        ("huevo", "Con ovoalbúmina"),
+        ("mostaza", "Salsa mustard"),
+        ("sulfitos", "Con anhídrido sulfuroso"),
+    ],
+)
+def test_allergen_variants_are_detected(allergy: str, text: str) -> None:
+    violations = find_violations_in_text(text, "T001", Profile(allergies=[allergy]))
+    assert len(violations) == 1
+
+
+def test_pez_matches_tropezones_known_false_positive() -> None:
+    """Known false positive: 'pez' is inside 'tropezones'. Accepted (safe side)."""
+    violations = find_violations_in_text(
+        "Sopa con tropezones", "T001", Profile(allergies=["pescado"])
+    )
+    assert len(violations) == 1
+
+
 def test_clean_option_has_no_violations() -> None:
     option = make_option("Porridge de avena", "copos de avena", "manzana", "canela")
     profile = Profile(allergies=["frutos secos"], dislikes=["caldos"])

@@ -30,6 +30,9 @@ FAMILY_KEYWORDS: dict[str, list[str]] = {
         "bizcocho",
         "rebozado",
         "empanado",
+        "escanda",
+        "khorasan",
+        "couscous",
     ],
     "crustaceos": [
         "marisco",
@@ -43,6 +46,7 @@ FAMILY_KEYWORDS: dict[str, list[str]] = {
         "centollo",
         "carabinero",
         "percebe",
+        "camaron",
     ],
     "moluscos": [
         "marisco",
@@ -58,7 +62,17 @@ FAMILY_KEYWORDS: dict[str, list[str]] = {
         "navaja",
         "caracol",
     ],
-    "huevo": ["huevo", "clara", "yema", "mayonesa", "tortilla", "alioli", "merengue", "flan"],
+    "huevo": [
+        "huevo",
+        "clara",
+        "yema",
+        "mayonesa",
+        "tortilla",
+        "alioli",
+        "merengue",
+        "flan",
+        "ovoalbumina",
+    ],
     "pescado": [
         "pescado",
         "merluza",
@@ -75,6 +89,8 @@ FAMILY_KEYWORDS: dict[str, list[str]] = {
         "trucha",
         "bonito",
         "surimi",
+        "pez",
+        "peces",
     ],
     "cacahuete": ["cacahuete", "cacahuate", "mani"],
     "soja": ["soja", "soya", "tofu", "tempeh", "edamame", "miso", "tamari"],
@@ -91,6 +107,10 @@ FAMILY_KEYWORDS: dict[str, list[str]] = {
         "bechamel",
         "natillas",
         "helado",
+        "caseina",
+        "caseinato",
+        "lactosuero",
+        "whey",
     ],
     "frutos de cascara": [
         "frutos secos",
@@ -105,12 +125,17 @@ FAMILY_KEYWORDS: dict[str, list[str]] = {
         "pecana",
         "mazapan",
         "turron",
+        "fruto seco",
+        "fruto de cascara",
+        "frutos de cascara",
+        "pacana",
+        "maranon",
     ],
     "apio": ["apio"],
-    "mostaza": ["mostaza"],
-    "sesamo": ["sesamo", "tahini", "tahin", "hummus"],
-    "sulfitos": ["sulfito", "vino", "vinagre"],
-    "altramuces": ["altramuz", "altramuces"],
+    "mostaza": ["mostaza", "mustard"],
+    "sesamo": ["sesamo", "tahini", "tahin", "hummus", "ajonjoli"],
+    "sulfitos": ["sulfito", "vino", "vinagre", "dioxido de azufre", "anhidrido sulfuroso"],
+    "altramuces": ["altramuz", "altramuces", "lupino", "lupin"],
 }
 
 # How a person may write an allergy -> which families it covers.
@@ -140,6 +165,13 @@ ALLERGY_ALIASES: dict[str, list[str]] = {
     "sulfitos": ["sulfitos"],
     "altramuces": ["altramuces"],
     "altramuz": ["altramuces"],
+    "ajonjoli": ["sesamo"],
+    "fruto seco": ["frutos de cascara", "cacahuete"],
+    "nuez": ["frutos de cascara"],
+    "nueces": ["frutos de cascara"],
+    "lupino": ["altramuces"],
+    "camaron": ["crustaceos"],
+    "camarones": ["crustaceos"],
 }
 
 
