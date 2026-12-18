@@ -79,10 +79,12 @@ Do not bring Rails (the course's client app, a teacher preference), `unstructure
 deployment.
 **Why:** keep the service light and deployable on serverless.
 
-### D11 · Menu privacy (2026-12-03)
+### D11 · Menu privacy (2026-12-03, updated 2026-12-15)
 
-**Decision:** real menus are not committed (`data/menus/` gitignored); they are ingested into the
-database. Synthetic personas are committed.
+**Decision:** real menus are not committed (`data/menus/` gitignored). They were extracted from
+the nutritionist's weekly meal plans (Word documents) by a one-off local script that is **not** in the repo and printed only counts. Patient
+records were read only by Carlos, with the nutritionist's permission, to check tags. Synthetic
+personas are committed. Any menu used inside a committed prompt (CAG) needs her explicit permission.
 **Why:** menus are the nutritionist's professional work; even if they identify no one, they are
 not published without her permission.
 
@@ -154,7 +156,7 @@ single open source is complete; combining them with provenance makes every label
 **Discarded:** mapping allergens from BEDCA food groups (most foods have no group — the original version of this
 decision assumed otherwise after checking a single file).
 
-**Licences (not legal advice):** BEDCA and LanguaL raw files are not committed (no open licence). Open Food
+**Licences (not legal advice):** BEDCA allows reproduction citing "AESAN/BEDCA Base de Datos Española de Composición de Alimentos": our derived `data/bedca/foods.json` is committed with that attribution; the raw XML is not. LanguaL is free to use but copyrighted with no open licence: raw files are not committed, only the codes stored per food. Open Food
 Facts is ODbL: attribute it in the README and publish our derived table under ODbL. Source versions are recorded
 (Open Food Facts taxonomy as of 2026-12-11, LanguaL 2017).
 
@@ -183,3 +185,25 @@ using meteorological seasons for the Northern Hemisphere (Spain).
 **Known limitation:** wrong for Southern Hemisphere patients (seasons shifted 6 months) and
 meaningless in tropical climates (no four seasons). **Future:** Metis sends the season (or the
 patient's hemisphere/climate) explicitly, or the nutritionist picks it.
+
+### D20 · Menu extraction rules (2026-12-15)
+
+**Decision:**
+
+- Only the menu table is read: no headers, no paragraphs, no patient data. Clinical notes found in a cell are removed.
+- Typos are fixed and the original is kept in `text_original`.
+- Changes of meaning (lactose-free cheese, gluten-free bread, generic template meals replaced with her other dishes) only with the nutritionist's approval.
+- When a later plan reintroduced a food on purpose, the first plan of that patient is used.
+- Tags are checked against the menu; plans that do not match are fixed, retagged or dropped.
+- `free_choice` means no concrete dish (free meal or "repeat a previous one"): not indexed.
+
+**Why:** the menus are the RAG's ground truth; a wrong tag would teach the system that, for example,
+walnuts are fine for a tree-nut allergy.
+
+### D21 · Allergy vs. intolerance (2026-12-15) — planned for phase 2+
+
+**Decision:** the profile will separate **allergies** (strict, any trace), **intolerances** (lactose
+and fructose: amount matters; lactose-free dairy is fine) and **coeliac disease**, and allow specific
+foods outside the EU 14.
+**Why:** the real menus treat them differently: lactose intolerance gets lactose-free cheese, a milk
+allergy would not. For now `allergies` is one list and validated strictly, which is the safe side.

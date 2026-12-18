@@ -5,9 +5,9 @@
 
 ## Current status
 
-- **Phase:** 1 — CAG walking skeleton (in progress; data tasks of phase 0 still pending)
-- **Last step done:** steps 9–13 — Jinja2 prompt templates, Vercel deploy, API key protection, 15 synthetic personas, mini eval (4/6: the two known gaps fail as expected). Researched allergen sources (D17 revised).
-- **Next step:** extend the provisional keyword map (all EU 14, peanut separate, crustaceans/molluscs split, tofu/miso → soy, tahini/hummus → sesame) and re-run the eval (target 6/6); ask the nutritionist for the exported menus.
+- **Phase:** 1 — CAG walking skeleton (phase 0 data work done, except "may contain" warnings)
+- **Last step done:** 47 real menus extracted from the nutritionist's weekly meal plans (Word documents) into JSON (local, gitignored), reviewed plan by plan with her; BEDCA table (`data/bedca/foods.json`); EU 14 keyword map (mini eval 6/6).
+- **Next step:** inline 2–3 approved menus in the `suggest` prompt (CAG). Needs the nutritionist's permission to commit those menus (D11), because Vercel deploys from Git.
 - **Blockers:** —
 
 ## Key facts
@@ -62,14 +62,14 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 
 - [x] Create repo, `uv init`, FastAPI with `GET /health`, `.env.example`, `.gitignore` (incl. `data/menus/`)
 - [x] Add `AGENTS.md`, `docs/PLAN.md`, `docs/DECISIONS.md`
-- [ ] Export script from Metis (plan/menu tables only, no patients) → JSON
-- [ ] Manually review 40–60 menus (empty fields, mixed-up items, extractor errors) and flag valid ones
-- [ ] Define the normalized menu schema (day → meal → dishes → ingredients/quantities) + season tag
-- [ ] Create 15 synthetic personas (allergies, likes, dislikes, goal) in `data/personas/`
-- [ ] BEDCA: parse the 969 XML files into one table (id, Spanish/English name, LanguaL codes, scientific name, nutrients per 100 g); commit the script, not the raw XML
-- [ ] Allergen taxonomy: the **14 EU mandatory allergens** (Reg. 1169/2011, Annex II): gluten cereals, crustaceans, egg, fish, peanut, soy, milk, tree nuts, celery, mustard, sesame, sulphites, lupin, molluscs. Extendable with own families (e.g. Rosaceae fruits / LTP) if the nutritionist finds it useful
+- [x] ~~Export script from Metis~~ → replaced by a one-off local script over the nutritionist's weekly meal plans (Word documents) (not in the repo; it printed only counts, never names or text). Output: `data/menus/json/` (gitignored, D11, D20)
+- [x] Review menus: 47 plans checked one by one with the nutritionist (tags vs. menu content, typos fixed keeping the original, generic template meals replaced with her approval)
+- [x] Menu schema: plan (id, season, tags) → days → meals (`meal_type`, `text`, `free_choice`, `shared_all_week`, `row_note`, optional `text_original`) + `review_notes`
+- [x] Create 15 synthetic personas (allergies, likes, dislikes, goal) in `data/personas/`
+- [x] BEDCA: parse the 969 XML files into one table (id, Spanish/English name, LanguaL codes, scientific name, nutrients per 100 g); commit the script, not the raw XML
+- [x] Allergen taxonomy: the **14 EU mandatory allergens** (Reg. 1169/2011, Annex II): gluten cereals, crustaceans, egg, fish, peanut, soy, milk, tree nuts, celery, mustard, sesame, sulphites, lupin, molluscs. Extendable with own families (e.g. Rosaceae fruits / LTP) if the nutritionist finds it useful
 - [ ] "May contain" warnings: compound products that *can* carry an allergen but not always (granola, muesli, sliced bread, cold cuts, sauces, chocolate…) → option kept but flagged with a warning ("granola may contain tree nuts: check the label"), not rejected. Third state besides valid/rejected; decision stays with the nutritionist. Add as eval case (found in manual test: granola vs nut allergy)
-- [ ] Fix the provisional keyword map in `app/domain/validation.py`: add soy, celery, mustard, sesame, sulphites, lupin; peanut separate from tree nuts; split "marisco" into crustaceans and molluscs (as in the regulation); tofu/miso/edamame → soy, tahini/hummus → sesame. Keeps working as the safety net once the ingredient table exists
+- [x] Fix the provisional keyword map in `app/domain/validation.py`: add soy, celery, mustard, sesame, sulphites, lupin; peanut separate from tree nuts; split "marisco" into crustaceans and molluscs (as in the regulation); tofu/miso/edamame → soy, tahini/hummus → sesame. Keeps working as the safety net once the ingredient table exists
 - [ ] README: explain the 14 are a labelling obligation, not a complete list — any recorded allergy is enforced (free text fallback); cross-reactivity decisions stay with the nutritionist
 
 ### Phase 1 — CAG walking skeleton, deployed (~8 h) · theory: review S1–S5
@@ -132,6 +132,30 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 - [ ] 2–3 min video of the main flow
 - [ ] Branch `finalproject-CM`, tag `v1.0-final-CM`, send the URL
 
+## Ideas for later (not in the MVP)
+
+Collected while reviewing the real menus. Each one is optional; none blocks a deliverable.
+
+- **Profile: allergy vs. intolerance vs. coeliac disease** (D21). Separate fields, plus specific foods
+  ("no red pepper", "no peas", "no banana") that are not one of the EU 14. Lactose-free dairy is valid
+  for lactose intolerance but not for milk allergy.
+- **Exceptions in the profile:** e.g. "seafood intolerance, but tuna and prawns are fine".
+- **Recurring patients:** later sessions where a food is reintroduced on purpose ("let's try ¼ cup of
+  chickpeas"). The nutritionist does not assume an allergy without a clear diagnosis.
+- **Nutritionist options** (her style, not the patient's): leave a "repeat the dinner you liked most"
+  slot, suggest leftovers from previous days, include one free meal. Would split `free_choice` into
+  `free_choice` / `repeat_previous`. Not needed for RAG now: both are excluded from the index.
+- **Medical conditions as cases** (e.g. *H. pylori*, SIBO): only when the menu reflects a concrete diet
+  (SIBO → low-FODMAP); the diagnosis itself is not used.
+- **Regional synonyms for the ingredient table** (Dominican / Latin American Spanish): guineo (banana),
+  habichuelas and frijoles (beans), ajicos (peppers), batata (sweet potato), zucchini (courgette),
+  carne molida (minced meat), pastelón de plátano maduro.
+- **Eval cases from the menus:** known keyword false positives — "nuez moscada" (nutmeg is not a tree
+  nut), "yogur de coco" (plant yogurt, no milk); multi-restriction profile (no dairy, egg white, peas,
+  red pepper, yeast).
+- **Questions for the nutritionist:** is lactose-free dairy always fine for lactose intolerance? Does
+  she want her own list of allowed fruits for fructose intolerance?
+
 ## Indicative calendar (not rigid)
 
 | Week          | Focus                                            |
@@ -157,6 +181,6 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 
 ## Session log
 
-| Date | Done | Next |
-| ---- | ---- | ---- |
-|      |      |      |
+| Date      | Done                                                                                     | Next                         |
+| --------- | ---------------------------------------------------------------------------------------- | ---------------------------- |
+| 13–15 Dec | Menu index, selection and extraction (47 plans to JSON), reviewed with the nutritionist  | Docs update, then CAG prompt |
