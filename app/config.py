@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     app_env: str = "local"
     openai_api_key: SecretStr | None = None
     llm_primary_model: str = "openai/gpt-4o-mini"
-    suggest_prompt_version: str = "v1"
+    suggest_prompt_version: str = "v2"
     database_url: SecretStr | None = None
     service_api_key: SecretStr | None = None
 
