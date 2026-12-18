@@ -1,0 +1,176 @@
+{
+  "plan_id": "P030",
+  "tags": [
+    "perder_peso"
+  ],
+  "season": "summer",
+  "days": [
+    {
+      "day": "lunes",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "1 huevo con 2-3 claras de huevo y tostada de pan o wasa integral 100%"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Café + tostada variada alternando (evita fritos/rebozados)"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Verduras al micro (brócoli, coliflor y zanahoria) con pinchos de pollo a la plancha"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Opciones: fruta, kéfir bebible natural, 10 almendras o avellanas o anacardos"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Tortilla integral rellena con base verde, verduritas variadas, fiambre pollo/pavo y mozzarella"
+        }
+      ]
+    },
+    {
+      "day": "martes",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Tostada de pan integral 100% o wasa con fiambre pollo/pavo y queso fresco o mozzarella o cottage"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Café + tostada variada alternando (evita fritos/rebozados)"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "1 vasito de arroz + con sobras de verduras al micro de ayer + pavo a la plancha"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Opciones: fruta, kéfir bebible natural, 10 almendras o avellanas o anacardos"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "1 vaso de gazpacho con 1 tarrina de queso fresco, 1 cdta. de mezcla de semillas + 1-2 burger de pollo/pavo (hacer a fuego medio y tapado)"
+        }
+      ]
+    },
+    {
+      "day": "miercoles",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "1 huevo con 2-3 claras de huevo y tostada de pan integral"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Café + tostada variada alternando (evita fritos/rebozados)"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Ensalada de lentejas con cherries, pimiento, zanahoria rallada y bolitas de mozzarella"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Opciones: fruta, kéfir bebible natural, 10 almendras o avellanas o anacardos"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Ensalada base verde con verduritas variada y salmón ahumado + puedes acompañar con un par de wasa"
+        }
+      ]
+    },
+    {
+      "day": "jueves",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Tostada de pan integral 100% o wasa con fiambre pollo/pavo y queso fresco o mozzarella o cottage"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Café + tostada variada alternando (evita fritos/rebozados)"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Ensalada base verde con 1 vasito de quinoa, cherries, pepino, 1 latita de atún"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Opciones: fruta, kéfir bebible natural, 10 almendras o avellanas o anacardos"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Revuelto de 1 huevo con 2-3 claras de huevo con verdura (espárragos, pimiento, tomate, etc)"
+        }
+      ]
+    },
+    {
+      "day": "viernes",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "1 huevo con 2-3 claras de huevo y tostada de pan integral"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Café + tostada variada alternando (evita fritos/rebozados)"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Ensalada de garbanzos con espárragos, judías verdes de bote y 1 tarrina de queso fresco"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Opciones: fruta, kéfir bebible natural, 10 almendras o avellanas o anacardos"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Tortilla integral rellena con base verde, verduritas variadas, fiambre pollo/pavo y mozzarella"
+        }
+      ]
+    },
+    {
+      "day": "sabado",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Tostada de pan integral con tomate jamón serrano y aguacate"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Café + tostada variada alternando (evita fritos/rebozados)"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Pasta integral o de lentejas con verduras variadas tipo ensalada y taquitos de pollo salteado con especias (albahaca, orégano, pimentón)"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Opciones: fruta, kéfir bebible natural, 10 almendras o avellanas o anacardos"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "1 vaso de gazpacho con 1 tarrina de queso fresco, 1 cdta. de mezcla de semillas + lomo a la plancha"
+        }
+      ]
+    },
+    {
+      "day": "domingo",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Tostada de pan integral 100% o wasa con fiambre pollo/pavo y queso fresco o mozzarella o cottage"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Café + tostada variada alternando (evita fritos/rebozados)"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Opciones: fruta, kéfir bebible natural, 10 almendras o avellanas o anacardos"
+        }
+      ]
+    }
+  ]
+}

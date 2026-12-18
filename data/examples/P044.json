@@ -1,0 +1,184 @@
+{
+  "plan_id": "P044",
+  "tags": [
+    "vegetariano"
+  ],
+  "season": "spring",
+  "days": [
+    {
+      "day": "lunes",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Bol de copos de avena con leche, frutos rojos y canela"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Tomar la fruta que quieras + 4-5 nueces"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Pasta de Legumbres acompañada de salteado de berenjena, calabacín, tomate"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Bol de fruta y yogur con canela (incluir alguna fruta cítrica)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Tortilla francesa puedes rellenar con el salteado de la comida"
+        }
+      ]
+    },
+    {
+      "day": "martes",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Bol de copos de avena con leche, frutos rojos y canela"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Tomar la fruta que quieras + 4-5 nueces"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Ensalada de base verde con lentejas, zanahoria rallada, rabanitos, aceitunas y albahaca"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Bol de fruta y yogur con canela (incluir alguna fruta cítrica)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Salteado de quinoa, espinacas, champiñones y tempeh"
+        }
+      ]
+    },
+    {
+      "day": "miercoles",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Bol de copos de avena con leche, frutos rojos y canela"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Tomar la fruta que quieras + 4-5 nueces"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Espirales de calabacín salteados con champiñones, soja texturizada y cherrys (puedes usar las verduras que quieras)"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Bol de fruta y yogur con canela (incluir alguna fruta cítrica)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Ensalada de base verde con lentejas, zanahoria rallada, rabanitos, aceitunas y albahaca"
+        }
+      ]
+    },
+    {
+      "day": "jueves",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Bol de copos de avena con leche, frutos rojos y canela"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Tomar la fruta que quieras + 4-5 nueces"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Garbanzos salteados con berenjena, calabacín, tomate"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Bol de fruta y yogur con canela (incluir alguna fruta cítrica)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Huevo revuelto con pimientos, champiñones, cherrys"
+        }
+      ]
+    },
+    {
+      "day": "viernes",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Bol de copos de avena con leche, frutos rojos y canela"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Tomar la fruta que quieras + 4-5 nueces"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Espirales de calabacín salteados con champiñones, tofu y cherrys (puedes usar las verduras que quieras)"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Bol de fruta y yogur con canela (incluir alguna fruta cítrica)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Ensalada de quinoa, pimientos, pepino, levadura de cerveza y semillas de cáñamo"
+        }
+      ]
+    },
+    {
+      "day": "sabado",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Bol de copos de avena con leche, frutos rojos y canela"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Tomar la fruta que quieras + 4-5 nueces"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Guisantes con tomates cherrys y queso fresco, puedes acompañar con aderezo de yogur y limón"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Bol de fruta y yogur con canela (incluir alguna fruta cítrica)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Garbanzos salteados con berenjena, calabacín, tomate"
+        }
+      ]
+    },
+    {
+      "day": "domingo",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Bol de copos de avena con leche, frutos rojos y canela"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Tomar la fruta que quieras + 4-5 nueces"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Ensalada de base verde con tempeh, zanahoria rallada, rabanitos y aceitunas"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Bol de fruta y yogur con canela (incluir alguna fruta cítrica)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Ensalada de base verde, con garbanzos, pimientos, pepino, levadura de cerveza y semillas de cáñamo"
+        }
+      ]
+    }
+  ]
+}

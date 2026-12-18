@@ -154,12 +154,14 @@ class Violation(BaseModel):
 
 def normalize(text: str) -> str:
     """Lowercase and remove accents: 'Lácteos' -> 'lacteos'."""
+
     decomposed = unicodedata.normalize("NFD", text.lower().strip())
     return "".join(char for char in decomposed if unicodedata.category(char) != "Mn")
 
 
 def keywords_for_allergy(allergy: str) -> list[str]:
     """Allergy label -> keywords of every family it covers. Unknown label -> the word itself."""
+
     label = normalize(allergy)
     families = ALLERGY_ALIASES.get(label)
 
@@ -189,29 +191,34 @@ def option_text(option: MealOption) -> str:
     return normalize(" ".join(parts))
 
 
-def find_violations(option: MealOption, profile: Profile) -> list[Violation]:
-    """Return every allergy or dislike rule that this option breaks."""
-    text = option_text(option)
+def find_violations_in_text(text: str, title: str, profile: Profile) -> list[Violation]:
+    """Return every allergy or dislike rule broken by a piece of text (option or menu example)."""
+
+    normalized = normalize(text)
     violations: list[Violation] = []
 
     for allergy in profile.allergies:
         for keyword in keywords_for_allergy(allergy):
-            if keyword in text:
+            if keyword in normalized:
                 violations.append(
-                    Violation(
-                        option_title=option.title, kind="allergy", rule=allergy, matched=keyword
-                    )
+                    Violation(option_title=title, kind="allergy", rule=allergy, matched=keyword)
                 )
                 break
 
     for dislike in profile.dislikes:
         term = singular(dislike)
-        if term in text:
+        if term in normalized:
             violations.append(
-                Violation(option_title=option.title, kind="dislike", rule=dislike, matched=term)
+                Violation(option_title=title, kind="dislike", rule=dislike, matched=term)
             )
 
     return violations
+
+
+def find_violations(option: MealOption, profile: Profile) -> list[Violation]:
+    """Return every allergy or dislike rule that this option breaks."""
+
+    return find_violations_in_text(option_text(option), option.title, profile)
 
 
 def split_valid(

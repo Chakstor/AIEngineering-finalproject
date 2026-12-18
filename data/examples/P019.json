@@ -1,0 +1,185 @@
+{
+  "plan_id": "P019",
+  "tags": [
+    "gluten",
+    "perder_peso"
+  ],
+  "season": "spring",
+  "days": [
+    {
+      "day": "lunes",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Tostada s/g 40g con 1cta. de aceite de oliva con fiambre pollo/pavo alto %"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Fruta + 3 nueces de brasil"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Pollo a taquitos salteado con calabacín, calabaza y 1 vasito de quinoa brillante (125g cocida)"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Yogur natural sin azúcar (agrega canela, frutos rojos y 1 cdta. de lino molido)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Migas de coliflor salteada en 1cda. de aceite de oliva + huevo a la plancha"
+        }
+      ]
+    },
+    {
+      "day": "martes",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Tostada s/g 40g con tomate triturado y queso fresco"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Fruta + 3 nueces de brasil"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Ensalada de base verde con tomate, champiñones, mozzarella + solomillo de pavo salteado con manzana"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Yogur natural sin azúcar (agrega canela, frutos rojos y 1 cdta. de lino molido)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Crema de verdura (calabacín y zanahoria) + pescado blanco a la plancha/airfryer"
+        }
+      ]
+    },
+    {
+      "day": "miercoles",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Tostada s/g 40g con 1cta. de aceite de oliva con fiambre pollo/pavo alto %"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Fruta + 3 nueces de brasil"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Bol de garbanzos (150g de bote), cherries, pepino, queso fresco"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Yogur natural sin azúcar (agrega canela, frutos rojos y 1 cdta. de lino molido)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Ensalada variada base verde con verduritas + lomo a la plancha"
+        }
+      ]
+    },
+    {
+      "day": "jueves",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Tostada s/g 40g con tomate triturado y queso fresco"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Fruta + 3 nueces de brasil"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Verdura cocida (judías, borraja o acelga) con patata pequeña + salmón a la plancha"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Yogur natural sin azúcar (agrega canela, frutos rojos y 1 cdta. de lino molido)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Daditos de boniato al horno (100g-125g) + pinchos de pollo o pavo"
+        }
+      ]
+    },
+    {
+      "day": "viernes",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Tostada s/g 40g con 1cta. de aceite de oliva con fiambre pollo/pavo alto %"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Fruta + 3 nueces de brasil"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Lentejas con verduras, pueden ser guisadas o en ensalada"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Yogur natural sin azúcar (agrega canela, frutos rojos y 1 cdta. de lino molido)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Pescado blanco a limón + ensalada de tomate"
+        }
+      ]
+    },
+    {
+      "day": "sabado",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Tostada s/g 40g con tomate triturado y queso fresco"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Fruta + 3 nueces de brasil"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "½ plato de paella o 130g + ½ plato de ensalada"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Yogur natural sin azúcar (agrega canela, frutos rojos y 1 cdta. de lino molido)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "2 fajita de maíz o s/g con tiritas de pollo tipo fajita, salteado con verduras (pimientos, tomate, cebolla) + 1 vaso de gazpacho"
+        }
+      ]
+    },
+    {
+      "day": "domingo",
+      "meals": [
+        {
+          "meal_type": "breakfast",
+          "text": "Tostada s/g 40g con 1cta. de aceite y 1 loncha de jamón serrano"
+        },
+        {
+          "meal_type": "mid_morning",
+          "text": "Fruta + 3 nueces de brasil"
+        },
+        {
+          "meal_type": "lunch",
+          "text": "Verduras al horno/airfryer: espárragos, zanahoria, calabacín, etc y otras verduras al horno + sepia, chipirones o gambas (a elegir)"
+        },
+        {
+          "meal_type": "afternoon_snack",
+          "text": "Yogur natural sin azúcar (agrega canela, frutos rojos y 1 cdta. de lino molido)"
+        },
+        {
+          "meal_type": "dinner",
+          "text": "Revuelto de 2 huevos con sobras de verduras al horno de la comida"
+        }
+      ]
+    }
+  ]
+}

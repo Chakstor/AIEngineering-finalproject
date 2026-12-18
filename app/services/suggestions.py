@@ -3,6 +3,7 @@ from datetime import date
 from pydantic import BaseModel
 
 from app.config import get_settings
+from app.domain.examples import safe_examples
 from app.domain.models import MealOption, Season, SuggestionRequest, SuggestionResponse
 from app.domain.season import season_for
 from app.domain.validation import Violation, split_valid
@@ -45,6 +46,7 @@ def build_prompt(
         profile=request.profile,
         rejected=rejected,
         accepted_titles=accepted_titles,
+        examples=safe_examples(request.meal_type, request.profile),
     )
 
 

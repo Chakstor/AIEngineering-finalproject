@@ -1,5 +1,6 @@
 import pytest
 
+from app.domain.examples import MenuExample
 from app.domain.models import Profile
 from app.prompts.loader import PROMPTS_DIR, render_prompt
 
@@ -28,6 +29,7 @@ def render_suggest(version: str, profile: Profile) -> str:
         profile=profile,
         rejected=[],
         accepted_titles=[],
+        examples=[],
     )
 
 
@@ -47,3 +49,22 @@ def test_likes_line_is_present_when_there_are_likes(version: str) -> None:
 def test_no_feedback_block_on_first_attempt(version: str) -> None:
     prompt = render_suggest(version, Profile())
     assert "FEEDBACK" not in prompt
+
+
+def test_v2_shows_the_examples_it_receives() -> None:
+    example = MenuExample(plan_id="T001", day="lunes", text="Tortilla de calabacín\nfruta")
+
+    prompt = render_prompt(
+        "suggest",
+        "v2",
+        n_options=3,
+        meal_type="dinner",
+        season="winter",
+        profile=Profile(),
+        rejected=[],
+        accepted_titles=[],
+        examples=[example],
+    )
+
+    assert "EXAMPLES FROM THE NUTRITIONIST" in prompt
+    assert "- Tortilla de calabacín / fruta" in prompt
