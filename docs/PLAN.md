@@ -5,9 +5,9 @@
 
 ## Current status
 
-- **Phase:** 1 — CAG walking skeleton (phase 0 data work done, except "may contain" warnings)
-- **Last step done:** 47 real menus extracted from the nutritionist's weekly meal plans (Word documents) into JSON (local, gitignored), reviewed plan by plan with her; BEDCA table (`data/bedca/foods.json`); EU 14 keyword map (mini eval 6/6).
-- **Next step:** inline 2–3 approved menus in the `suggest` prompt (CAG). Needs the nutritionist's permission to commit those menus (D11), because Vercel deploys from Git.
+- **Phase:** 2 — RAG (phase 1 done; phase 0 done except "may contain" warnings)
+- **Last step done:** CAG: prompt `suggest_v2.j2` with real menu examples from 3 approved plans, filtered by the profile's allergies and dislikes. Eval v1 vs v2: both 6/6; v2 is now the default.
+- **Next step:** phase 2 — ingredient table (D17), then chunking + embeddings + pgvector.
 - **Blockers:** —
 
 ## Key facts
@@ -76,7 +76,7 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 
 - [x] Pydantic models: `Profile`, `SuggestionRequest`, `Suggestion`
 - [x] LiteLLM wrapper (OpenAI only for now) + Instructor for structured output
-- [ ] Jinja2 prompt `suggest_v1.j2` with 2–3 example menus inlined (this is the CAG)
+- [x] CAG: prompt `suggest_v2.j2` with real menu examples (3 approved plans in `data/examples/`, filtered by the profile's allergies/dislikes); v1 kept for comparison
 - [x] `POST /suggestions` working locally
 - [x] Deterministic allergen + dislike checks + pytest tests (provisional keywords; the ingredient table replaces them in phase 2)
 - [x] Deploy to Vercel (public URL), protected with `X-API-Key` (Neon connection comes with RAG in phase 2)
@@ -184,3 +184,4 @@ Collected while reviewing the real menus. Each one is optional; none blocks a de
 | Date      | Done                                                                                     | Next                         |
 | --------- | ---------------------------------------------------------------------------------------- | ---------------------------- |
 | 13–15 Dec | Menu index, selection and extraction (47 plans to JSON), reviewed with the nutritionist  | Docs update, then CAG prompt |
+| 16–18 Dec | CAG: prompt v2 with real examples. Eval v1 vs v2: both 6/6, v2 +25% cost, style closer to the nutritionist (judged by reading; not measured yet) | Phase 2: ingredient table |
