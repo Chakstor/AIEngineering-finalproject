@@ -1,0 +1,331 @@
+{
+  "_about": "Manual corrections (D17). They win over Open Food Facts and LanguaL. 'allergens' replaces the row's allergens (an empty list means 'checked: no allergen', e.g. nutmeg is not a tree nut); 'allowed_free_from' lists the 'free from' versions that exist (galleta -> galleta sin gluten); names are added as synonyms. Sources: EU Reg. 1169/2011 Annex II and the 2026-12-22 review spreadsheet. To be reviewed by the nutritionist.",
+  "rows": [
+    {
+      "names_es": [
+        "mayonesa",
+        "mahonesa"
+      ],
+      "allergens": [
+        "huevo"
+      ],
+      "note": "Egg-based sauce; Open Food Facts has no allergen and LanguaL only the oil."
+    },
+    {
+      "names_es": [
+        "alioli",
+        "allioli"
+      ],
+      "allergens": [
+        "huevo"
+      ],
+      "note": "The traditional recipe has no egg, most current ones do (safe side)."
+    },
+    {
+      "names_es": [
+        "hummus",
+        "humus"
+      ],
+      "allergens": [
+        "sesamo"
+      ],
+      "note": "The traditional recipe has tahini; some recipes do not (safe side)."
+    },
+    {
+      "names_es": [
+        "miso"
+      ],
+      "allergens": [
+        "soja"
+      ],
+      "note": "Fermented soybean paste; some kinds also have barley or rice."
+    },
+    {
+      "names_es": [
+        "salsa de soja",
+        "salsa de soya"
+      ],
+      "allergens": [
+        "soja",
+        "gluten"
+      ],
+      "note": "Usually brewed with wheat; tamari can be wheat-free."
+    },
+    {
+      "names_es": [
+        "pan"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "note": "Open Food Facts has no allergen for generic bread.",
+      "allowed_free_from": [
+        "gluten"
+      ]
+    },
+    {
+      "names_es": [
+        "pasta"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "note": "Wheat pasta by default; legume or rice pasta are separate items.",
+      "allowed_free_from": [
+        "gluten"
+      ]
+    },
+    {
+      "names_es": [
+        "avena",
+        "copos de avena"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "note": "EU Annex II lists oats; gluten-free oats go through free_from.",
+      "allowed_free_from": [
+        "gluten"
+      ]
+    },
+    {
+      "names_es": [
+        "bechamel"
+      ],
+      "allergens": [
+        "lacteos",
+        "gluten"
+      ],
+      "note": "Milk and wheat flour."
+    },
+    {
+      "names_es": [
+        "mazapan"
+      ],
+      "allergens": [
+        "frutos de cascara"
+      ],
+      "note": "Almond-based."
+    },
+    {
+      "names_es": [
+        "pesto"
+      ],
+      "allergens": [
+        "lacteos",
+        "frutos de cascara"
+      ],
+      "note": "Cheese and pine nuts or cashews."
+    },
+    {
+      "names_es": [
+        "vino",
+        "vinagre",
+        "vinagre de vino"
+      ],
+      "allergens": [
+        "sulfitos"
+      ],
+      "note": "Sulphites; Open Food Facts does not assign them to ingredients."
+    },
+    {
+      "names_es": [
+        "nuez moscada"
+      ],
+      "allergens": [],
+      "note": "Spice, not a tree nut."
+    },
+    {
+      "names_es": [
+        "leche de coco"
+      ],
+      "allergens": [],
+      "note": "Coconut is not milk nor an EU tree nut."
+    },
+    {
+      "names_es": [
+        "yogur de coco"
+      ],
+      "allergens": [],
+      "note": "Plant yogurt, no milk."
+    },
+    {
+      "names_es": [
+        "coco"
+      ],
+      "allergens": [],
+      "note": "Not an EU tree nut."
+    },
+    {
+      "names_es": [
+        "castaña",
+        "castañas"
+      ],
+      "allergens": [],
+      "note": "Not one of the 8 EU tree nuts (Annex II). A specific chestnut allergy is written as 'castaña' in the profile."
+    },
+    {
+      "names_es": [
+        "crema de coco",
+        "nata de coco"
+      ],
+      "allergens": [],
+      "note": "Plain coconut cream is plant-based; the dairy came from a wrong BEDCA name match."
+    },
+    {
+      "names_es": [
+        "pescado",
+        "pez"
+      ],
+      "allergens": [
+        "pescado"
+      ],
+      "note": "Generic fish is fish only; crustaceans and molluscs are not assumed."
+    },
+    {
+      "names_es": [
+        "ginebra"
+      ],
+      "allergens": [],
+      "note": "Distillates made from cereals are exempt in Annex II. Flavoured gins and mixed drinks are checked separately."
+    },
+    {
+      "names_es": [
+        "frutos secos"
+      ],
+      "allergens": [
+        "frutos de cascara",
+        "cacahuete"
+      ],
+      "note": "A mix of 'frutos secos' can include peanuts (safe side)."
+    },
+    {
+      "names_es": [
+        "pasta de sésamo",
+        "tahín",
+        "tahina",
+        "pasta de ajonjolí"
+      ],
+      "allergens": [
+        "sesamo"
+      ],
+      "note": "Sesame paste aliases."
+    },
+    {
+      "names_es": [
+        "cerveza"
+      ],
+      "allowed_free_from": [
+        "gluten"
+      ],
+      "note": "Gluten-free beer exists (< 20 ppm)."
+    },
+    {
+      "names_es": [
+        "galleta"
+      ],
+      "allowed_free_from": [
+        "gluten"
+      ]
+    },
+    {
+      "names_es": [
+        "pan rallado"
+      ],
+      "allowed_free_from": [
+        "gluten"
+      ]
+    },
+    {
+      "names_es": [
+        "cereales"
+      ],
+      "allowed_free_from": [
+        "gluten"
+      ]
+    },
+    {
+      "names_es": [
+        "harina de avena"
+      ],
+      "allowed_free_from": [
+        "gluten"
+      ],
+      "note": "Only oats processed and labelled gluten-free (max 20 mg/kg)."
+    },
+    {
+      "names_es": [
+        "leche"
+      ],
+      "allowed_free_from": [
+        "lactosa"
+      ],
+      "note": "Lactose-free milk still has milk proteins: fine for lactose intolerance, never for milk allergy."
+    },
+    {
+      "names_es": [
+        "queso"
+      ],
+      "allowed_free_from": [
+        "lactosa"
+      ]
+    },
+    {
+      "names_es": [
+        "yogur"
+      ],
+      "allowed_free_from": [
+        "lactosa"
+      ]
+    },
+    {
+      "names_es": [
+        "salsa de queso"
+      ],
+      "allowed_free_from": [
+        "lactosa"
+      ]
+    },
+    {
+      "names_es": [
+        "helado de chocolate"
+      ],
+      "allowed_free_from": [
+        "lactosa"
+      ]
+    },
+    {
+      "names_es": [
+        "chocolate con leche"
+      ],
+      "allowed_free_from": [
+        "lactosa"
+      ]
+    },
+    {
+      "names_es": [
+        "mozzarella"
+      ],
+      "allowed_free_from": [
+        "lactosa"
+      ]
+    },
+    {
+      "names_es": [
+        "queso parmesano"
+      ],
+      "allowed_free_from": [
+        "lactosa"
+      ],
+      "note": "Parmigiano Reggiano PDO is naturally lactose-free; still has milk proteins."
+    },
+    {
+      "names_es": [
+        "nata montada"
+      ],
+      "allowed_free_from": [
+        "lactosa"
+      ]
+    }
+  ]
+}

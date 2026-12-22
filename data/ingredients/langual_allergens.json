@@ -1,0 +1,603 @@
+{
+  "_about": "LanguaL facet B (food source) and facet C (part) codes in BEDCA foods -> our allergen families (D17). Hand-made from the 289 B codes present in data/bedca/foods.json. LanguaL only describes the main source of a food: compound foods (mayonnaise, pasta with egg) need manual overrides.",
+  "_notes": [
+    "Oats (B1219) count as gluten: EU Reg. 1169/2011 Annex II lists them; gluten-free oats are handled with free_from.",
+    "STONE PINE (pine nut) is not in the EU tree-nut list; kept as tree nut for consistency with the keyword list (safe side).",
+    "Chestnut, coconut and nutmeg are not tree nuts in the EU list and are not mapped.",
+    "FISH OR LOWER WATER ANIMAL is generic: mapped to fish, crustaceans and molluscs (safe side)."
+  ],
+  "by_source": {
+    "B1312": {
+      "term": "WHEAT",
+      "families": [
+        "gluten"
+      ]
+    },
+    "B1079": {
+      "term": "DURUM WHEAT",
+      "families": [
+        "gluten"
+      ]
+    },
+    "B1421": {
+      "term": "SOFT WHEAT",
+      "families": [
+        "gluten"
+      ]
+    },
+    "B1230": {
+      "term": "BARLEY",
+      "families": [
+        "gluten"
+      ]
+    },
+    "B1313": {
+      "term": "RYE",
+      "families": [
+        "gluten"
+      ]
+    },
+    "B1219": {
+      "term": "COMMON OAT",
+      "families": [
+        "gluten"
+      ]
+    },
+    "B1452": {
+      "term": "SOYBEAN",
+      "families": [
+        "soja"
+      ]
+    },
+    "B1337": {
+      "term": "PEANUT",
+      "families": [
+        "cacahuete"
+      ]
+    },
+    "B1226": {
+      "term": "SESAME",
+      "families": [
+        "sesamo"
+      ]
+    },
+    "B1272": {
+      "term": "ALMOND",
+      "families": [
+        "frutos de cascara"
+      ]
+    },
+    "B1221": {
+      "term": "CASHEW",
+      "families": [
+        "frutos de cascara"
+      ]
+    },
+    "B1533": {
+      "term": "HAZEL",
+      "families": [
+        "frutos de cascara"
+      ]
+    },
+    "B1290": {
+      "term": "WALNUT",
+      "families": [
+        "frutos de cascara"
+      ]
+    },
+    "B1213": {
+      "term": "NUT PRODUCING PLANT",
+      "families": [
+        "frutos de cascara"
+      ]
+    },
+    "B1596": {
+      "term": "STONE PINE",
+      "families": [
+        "frutos de cascara"
+      ]
+    },
+    "B1282": {
+      "term": "CELERY",
+      "families": [
+        "apio"
+      ]
+    },
+    "B2069": {
+      "term": "MUSTARD",
+      "families": [
+        "mostaza"
+      ]
+    },
+    "B1701": {
+      "term": "LUPINE BEAN",
+      "families": [
+        "altramuces"
+      ]
+    },
+    "B1854": {
+      "term": "ANCHOVY FAMILY",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1554": {
+      "term": "ARGENTINE ANCHOVY",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1792": {
+      "term": "ATLANTIC BONITO",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1842": {
+      "term": "ATLANTIC COD",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1586": {
+      "term": "ATLANTIC HERRING",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1166": {
+      "term": "ATLANTIC HORSE MACKEREL",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2250": {
+      "term": "ATLANTIC SALMON AND TROUT",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1571": {
+      "term": "ATLANTIC SPANISH MACKEREL",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1264": {
+      "term": "BONITO",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1763": {
+      "term": "BREAM",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2708": {
+      "term": "BRILL",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1423": {
+      "term": "COD",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1291": {
+      "term": "CODLING",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1228": {
+      "term": "COMMON CARP",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2299": {
+      "term": "CONGER EEL",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1511": {
+      "term": "DOVER SOLE",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2859": {
+      "term": "EMPEROR",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1878": {
+      "term": "EUROPEAN DOVER SOLE",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2706": {
+      "term": "EUROPEAN EEL",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1861": {
+      "term": "EUROPEAN PLAICE",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1222": {
+      "term": "FISH",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1581": {
+      "term": "FISH, PERCIFORM",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1911": {
+      "term": "FISH, SQUALIFORM",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B3361": {
+      "term": "FRESHWATER FISH",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1557": {
+      "term": "FRESHWATER PERCH",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2858": {
+      "term": "GILT HEADED BREAM",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2251": {
+      "term": "GREEN JACK",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1496": {
+      "term": "GROUPER",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1043": {
+      "term": "MACKEREL",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B3362": {
+      "term": "MARINE FISH",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2710": {
+      "term": "MEGRIM",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2401": {
+      "term": "MONKFISH",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2490": {
+      "term": "PALOMETA",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2871": {
+      "term": "PANDORA",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1293": {
+      "term": "PIKE",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2567": {
+      "term": "RED MULLET",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2900": {
+      "term": "RED ROCKFISH",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1558": {
+      "term": "SARDINE",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1392": {
+      "term": "SARDINELLA",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1524": {
+      "term": "SEA BASS FAMILY",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2388": {
+      "term": "SEA BREAM",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1340": {
+      "term": "SKATE",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1881": {
+      "term": "SOUTHERN FLOUNDER",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2003": {
+      "term": "SPANISH SARDINE",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1783": {
+      "term": "STRIPED MULLET",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1427": {
+      "term": "SWORDFISH",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1906": {
+      "term": "TENCH",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1258": {
+      "term": "TROUT",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1269": {
+      "term": "TUNA",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1840": {
+      "term": "WHITE HAKE",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B1640": {
+      "term": "WHITING",
+      "families": [
+        "pescado"
+      ]
+    },
+    "B2614": {
+      "term": "ARGENTINE RED SHRIMP",
+      "families": [
+        "crustaceos"
+      ]
+    },
+    "B2320": {
+      "term": "ATLANTIC SEABOB",
+      "families": [
+        "crustaceos"
+      ]
+    },
+    "B2127": {
+      "term": "BARNACLE",
+      "families": [
+        "crustaceos"
+      ]
+    },
+    "B1335": {
+      "term": "CRAB",
+      "families": [
+        "crustaceos"
+      ]
+    },
+    "B2686": {
+      "term": "CRAWFISH OR CRAYFISH",
+      "families": [
+        "crustaceos"
+      ]
+    },
+    "B1998": {
+      "term": "DECAPOD",
+      "families": [
+        "crustaceos"
+      ]
+    },
+    "B2486": {
+      "term": "LANGOSTINO LOBSTER",
+      "families": [
+        "crustaceos"
+      ]
+    },
+    "B1505": {
+      "term": "LOBSTER",
+      "families": [
+        "crustaceos"
+      ]
+    },
+    "B2351": {
+      "term": "ROCK CRAB FAMILY",
+      "families": [
+        "crustaceos"
+      ]
+    },
+    "B1237": {
+      "term": "SHRIMP",
+      "families": [
+        "crustaceos"
+      ]
+    },
+    "B2222": {
+      "term": "SPIDER CRAB FAMILY",
+      "families": [
+        "crustaceos"
+      ]
+    },
+    "B2116": {
+      "term": "CEPHALOPOD",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B1331": {
+      "term": "CLAM",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B1317": {
+      "term": "COCKLE",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B1644": {
+      "term": "CUTTLEFISH",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B2590": {
+      "term": "HEN CLAM",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B1223": {
+      "term": "MUSSEL",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B1514": {
+      "term": "OCTOPUS",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B1224": {
+      "term": "OYSTER",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B2925": {
+      "term": "PERIWINKLE FAMILY",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B1489": {
+      "term": "SCALLOP",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B2114": {
+      "term": "SNAIL",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B1205": {
+      "term": "SQUID",
+      "families": [
+        "moluscos"
+      ]
+    },
+    "B1021": {
+      "term": "FISH OR LOWER WATER ANIMAL",
+      "families": [
+        "pescado",
+        "crustaceos",
+        "moluscos"
+      ]
+    }
+  },
+  "mammal_sources": [
+    "B1201",
+    "B1161",
+    "B2245",
+    "B2396",
+    "B2244",
+    "B2247",
+    "B1105",
+    "B2611",
+    "B2610",
+    "B1183",
+    "B1328",
+    "B2101",
+    "B1134",
+    "B1349",
+    "B1087"
+  ],
+  "milk_parts": {
+    "C0235": "MILK",
+    "C0245": "CURD",
+    "C0113": "MILK OR MILK COMPONENT",
+    "C0179": "BUTTER",
+    "C0195": "CREAM",
+    "C0160": "LIGHT CREAM"
+  },
+  "egg_parts": {
+    "C0225": "WHOLE EGG WITHOUT SHELL",
+    "C0215": "EGG YOLK",
+    "C0194": "EGG",
+    "C0241": "EGG WHITE, ALBUMEN",
+    "C0128": "WHOLE EGG IN SHELL"
+  }
+}
