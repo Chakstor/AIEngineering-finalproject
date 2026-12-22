@@ -160,6 +160,18 @@ decision assumed otherwise after checking a single file).
 Facts is ODbL: attribute it in the README and publish our derived table under ODbL. Source versions are recorded
 (Open Food Facts taxonomy as of 2026-12-11, LanguaL 2017).
 
+**Result (2026-12-22):** `scripts/build_ingredients.py` builds `data/ingredients/ingredients.json`:
+2,556 rows (2,180 from Open Food Facts with a Spanish name, 373 BEDCA foods with no Open Food Facts
+match, 3 manual-only), 701 with at least one allergen. BEDCA foods join an Open Food Facts row by
+Spanish name (full name or the part before the first comma). LanguaL milk and egg depend on the part
+code (cow + MILK -> dairy; cow meat or coconut milk -> nothing); the hand-made code mapping is
+`data/ingredients/langual_allergens.json`. Manual overrides (`data/ingredients/overrides.json`, 36 so
+far, partly from a review against Annex II) replace allergens, add synonyms and set
+`allowed_free_from` (the "free from" versions that exist for a food: galleta -> sin gluten, leche ->
+sin lactosa). An override with only `allowed_free_from` never creates a row, so no unchecked row can
+claim "no allergens". 15 rows where the sources disagree are in `needs_review.csv`, pending the
+nutritionist (e.g. pine nuts: not an EU tree nut, kept as one on the safe side until she decides).
+
 **Also from BEDCA:** `lookup_food` tool (nutrients ground the agent's justifications) and optional
 `suggest_substitute` tool (nearest food in the same source family by nutrient vector).
 

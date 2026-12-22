@@ -86,7 +86,7 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 
 ### Phase 2 — RAG (~15–17 h) · theory: S7 (embeddings), S8 (vector DB), S9–S11 (RAG)
 
-- [ ] Ingredient table (D17): build script combining Open Food Facts taxonomy + LanguaL B codes from BEDCA + manual overrides → `data/ingredients/ingredients.json` with synonyms, allergens, source per allergen, BEDCA id, review status; export a spreadsheet of `needs_review` rows for the nutritionist
+- [x] Ingredient table (D17): build script combining Open Food Facts taxonomy + LanguaL B codes from BEDCA + manual overrides → `data/ingredients/ingredients.json` with synonyms, allergens, source per allergen, BEDCA id, review status; export a spreadsheet of `needs_review` rows for the nutritionist — done 2026-12-22: 2,556 rows, 701 with allergens, `allowed_free_from`, 15 rows sent for review
 - [ ] Ingredient linking: menu/suggestion ingredient → table row (exact synonym match first, then embeddings + similarity threshold). Vague items ("bolsa de verduras del Mercadona") or no match → `unknown`, flagged, never silently passed
 - [ ] Allergen checker reads the table (keywords stay as safety net); known-gap eval cases (c04 soy/tofu, c06 sesame/hummus) must keep passing
 - [ ] `free_from` field per ingredient in the LLM output (`{"name": "pan", "free_from": ["gluten"]}`), accepted only if the table row allows it (`allowed_free_from`) and only for safe restrictions (gluten/coeliac, lactose intolerance; never milk or wheat allergy). Fixes the "pan sin gluten" false positive without parsing text
@@ -94,7 +94,7 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 - [ ] Check the `rationale` too (it can suggest extra ingredients), once checks use structured data
 - [ ] README: attribute Open Food Facts (ODbL) and list source versions
 
-- [ ] Structural chunking (1 chunk = 1 meal of a menu, with metadata: meal type, goal, season, allergens). Ingredients and `free_from` extracted once per dish by an LLM at indexing time, reviewed
+- [ ] Structural chunking (1 chunk = 1 meal of a menu, with metadata: meal type, goal, season, allergens). Ingredients and `free_from` extracted once per dish by an LLM at indexing time, reviewed. The extraction prompt explains her abbreviations (s/g = sin gluten, s/l = sin lactosa); ingredient lookup tries singular/plural variants (galletas -> galleta)
 - [ ] Ingestion skips the held-out menus in `data/eval_holdout.json` (D22)
 - [ ] Re-measure held-out vs development similarity with embeddings (text overlap gave 91% new dishes)
 - [ ] Embeddings + pgvector table on Neon + idempotent ingestion script
@@ -163,6 +163,10 @@ Collected while reviewing the real menus. Each one is optional; none blocks a de
 - **Held-out menus back into the RAG** once the nutritionist uses the system for real (D22).
 - **Variety helper for the nutritionist:** detect dishes she repeats across patients (embeddings) and
   suggest alternatives.
+- **Supermarket products from Open Food Facts:** suggest real products for an idea ("gluten-free bread
+  available at Mercadona"), filtered by store and labels; always "check the label".
+- **The nutritionist's own product database with photos** (she already adds product pictures to her
+  plans), possibly shared with Metis.
 - **Questions for the nutritionist:** is lactose-free dairy always fine for lactose intolerance? Does
   she want her own list of allowed fruits for fructose intolerance?
 
@@ -196,3 +200,4 @@ Collected while reviewing the real menus. Each one is optional; none blocks a de
 | 13–15 Dec | Menu index, selection and extraction (47 plans to JSON), reviewed with the nutritionist  | Docs update, then CAG prompt |
 | 16–18 Dec | CAG: prompt v2 with real examples. Eval v1 vs v2: both 6/6, v2 +25% cost, style closer to the nutritionist (judged by reading; not measured yet) | Phase 2: ingredient table |
 | 18 Dec    | Dislike plurals fixed, allergen keyword audit (+ aliases), eval metrics and rejected details, 8 held-out menus (D22) | Phase 2: ingredient table |
+| 22 Dec    | Ingredient table built (OFF + LanguaL + overrides, `allowed_free_from`), review list sent to the nutritionist, DATA_SOURCES.md | Ingredient lookup |
