@@ -5,7 +5,9 @@ Run it locally when the sources change. It is not part of the API.
 Open Food Facts ingredients taxonomy: © Open Food Facts contributors, ODbL.
 """
 
+import argparse
 import re
+from pathlib import Path
 
 from pydantic import BaseModel, Field
 
@@ -36,6 +38,23 @@ class OffNode(BaseModel):
     parents: list[str] = Field(default_factory=list)
     # written on this node only, e.g. "crustaceans"
     allergens: list[str] = Field(default_factory=list)
+
+
+class AllergenSource(BaseModel):
+    """One allergen of an ingredient and where we got it from."""
+
+    family: str  # our family name, e.g. "crustaceos"
+    source: str  # "off" (Open Food Facts), "langual" (BEDCA) or "manual"
+
+
+class IngredientRow(BaseModel):
+    """One row of data/ingredients/ingredients.json."""
+
+    id: str
+    names_es: list[str]
+    allergens: list[AllergenSource] = Field(default_factory=list)
+    bedca_id: str | None = None
+    review_status: str = "auto"  # "auto", "needs_review" or "manual"
 
 
 def parse_entry(block: str) -> OffNode | None:
@@ -117,3 +136,59 @@ def to_families(off_allergens: list[str]) -> list[str]:
             families.append(family)
 
     return families
+
+
+def rows_from_off(nodes: dict[str, OffNode]) -> list[IngredientRow]:
+    """Open Food Facts nodes with a Spanish name -> table rows with their inherited allergens."""
+
+    rows: list[IngredientRow] = []
+
+    for node in nodes.values():
+        if not node.names_es:
+            continue
+
+        allergens: list[AllergenSource] = []
+        for family in to_families(inherited_allergens(node.id, nodes)):
+            allergens.append(AllergenSource(family=family, source="off"))
+
+        rows.append(IngredientRow(id=node.id, names_es=node.names_es, allergens=allergens))
+
+    return rows
+
+
+def print_summary(rows: list[IngredientRow]) -> None:
+    """Counts only: rows, rows with allergens and rows per family."""
+
+    with_allergens = 0
+    per_family: dict[str, int] = {}
+
+    for row in rows:
+        if row.allergens:
+            with_allergens += 1
+        for allergen in row.allergens:
+            per_family[allergen.family] = per_family.get(allergen.family, 0) + 1
+
+    print(f"Rows with a Spanish name: {len(rows)}")
+    print(f"Rows with at least one allergen: {with_allergens}")
+    for family in sorted(per_family):
+        print(f"  {family}: {per_family[family]}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--off-ingredients",
+        type=Path,
+        required=True,
+        help="Open Food Facts ingredients.txt",
+    )
+
+    args = parser.parse_args()
+
+    nodes = parse_taxonomy(args.off_ingredients.read_text(encoding="utf-8"))
+    rows = rows_from_off(nodes)
+    print_summary(rows)
+
+
+if __name__ == "__main__":
+    main()

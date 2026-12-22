@@ -1,4 +1,9 @@
-from scripts.build_ingredients import inherited_allergens, parse_taxonomy, to_families
+from scripts.build_ingredients import (
+    inherited_allergens,
+    parse_taxonomy,
+    rows_from_off,
+    to_families,
+)
 
 # A tiny made-up taxonomy with the same format as Open Food Facts' ingredients.txt.
 FAKE_TAXONOMY = """
@@ -50,3 +55,18 @@ def test_cycle_in_parents_does_not_loop_forever() -> None:
 
 def test_off_allergens_are_translated_to_our_families() -> None:
     assert to_families(["crustaceans", "sesame-seeds", "unknown-thing"]) == ["crustaceos", "sesamo"]
+
+
+def test_rows_keep_only_spanish_names_and_carry_inherited_allergens() -> None:
+    nodes = parse_taxonomy(FAKE_TAXONOMY + "\nen: only english\n")
+
+    rows = rows_from_off(nodes)
+
+    ids = []
+    for row in rows:
+        ids.append(row.id)
+    assert "only english" not in ids
+
+    tiger = rows[ids.index("tiger prawn")]
+    assert tiger.allergens[0].family == "crustaceos"
+    assert tiger.allergens[0].source == "off"
