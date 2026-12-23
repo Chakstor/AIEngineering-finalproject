@@ -53,7 +53,6 @@ def test_normalize_removes_accents_and_case() -> None:
         ("frutos secos", "Un fruto seco al día"),
         ("frutos secos", "Nueces de Brasil"),
         ("frutos secos", "Nuez de macadamia"),
-        ("nuez", "Yogur con almendras"),
         ("cacahuete", "Tostada con crema de maní"),
         ("altramuces", "Harina de lupino"),
         ("gluten", "Couscous con verduras"),
@@ -160,3 +159,27 @@ def test_tree_nut_allergy_does_not_flag_peanut() -> None:
 def test_gluten_includes_oats_as_in_eu_regulation() -> None:
     option = make_option("Porridge", "copos de avena", "manzana")
     assert len(find_violations(option, Profile(allergies=["gluten"]))) == 1
+
+
+@pytest.mark.parametrize(
+    "allergy, text, expected",
+    [
+        ("pistacho", "Yogur con almendras", 0),
+        ("pistacho", "Helado de pistacho", 1),
+        ("pistachos", "Helado de pistacho", 1),
+        ("pistacho", "Yogur con frutos secos", 1),
+        ("nuez", "Yogur con almendras", 0),
+        ("nuez", "Ensalada con nueces", 1),
+        ("nuez", "Yogur con frutos secos", 1),
+        ("gamba", "Arroz con mejillones", 0),
+        ("gamba", "Arroz con marisco", 1),
+        ("mejillón", "Arroz con marisco", 1),
+        ("salmón", "Pescado al horno", 1),
+        ("frutos secos", "Yogur con almendras", 1),
+    ],
+)
+def test_specific_allergy_rejects_the_food_and_generic_terms_only(
+    allergy: str, text: str, expected: int
+) -> None:
+    violations = find_violations_in_text(text, "T001", Profile(allergies=[allergy]))
+    assert len(violations) == expected

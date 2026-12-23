@@ -167,11 +167,19 @@ ALLERGY_ALIASES: dict[str, list[str]] = {
     "altramuz": ["altramuces"],
     "ajonjoli": ["sesamo"],
     "fruto seco": ["frutos de cascara", "cacahuete"],
-    "nuez": ["frutos de cascara"],
-    "nueces": ["frutos de cascara"],
     "lupino": ["altramuces"],
     "camaron": ["crustaceos"],
     "camarones": ["crustaceos"],
+}
+
+# Words for a whole family. A dish with "frutos secos" may contain any tree nut, so a specific
+# allergy (pistacho) must also reject them (the nutritionist's rule: allergic to pistachio only
+# can still eat almonds, but not an unspecified mix).
+GENERIC_TERMS: dict[str, list[str]] = {
+    "frutos de cascara": ["frutos secos", "fruto seco", "frutos de cascara", "fruto de cascara"],
+    "crustaceos": ["marisco"],
+    "moluscos": ["marisco"],
+    "pescado": ["pescado", "pez", "peces"],
 }
 
 
@@ -191,20 +199,47 @@ def normalize(text: str) -> str:
     return "".join(char for char in decomposed if unicodedata.category(char) != "Mn")
 
 
+def families_of_food(food: str) -> list[str]:
+    """Families whose keyword list has this food or one of its forms: 'pistachos' -> nuts."""
+
+    variants = dislike_variants(food)
+    families: list[str] = []
+
+    for family, keywords in FAMILY_KEYWORDS.items():
+        for variant in variants:
+            if variant in keywords and family not in families:
+                families.append(family)
+
+    return families
+
+
 def keywords_for_allergy(allergy: str) -> list[str]:
-    """Allergy label -> keywords of every family it covers. Unknown label -> the word itself."""
+    """What to look for in a dish for one allergy.
+
+    Family allergy ('frutos secos', 'marisco'): every keyword of its families.
+    Specific food ('pistacho', 'gamba'): the food in singular and plural, plus the generic terms
+    of its family ('frutos secos', 'marisco'), which may contain it. Not the rest of the family.
+    """
 
     label = normalize(allergy)
     families = ALLERGY_ALIASES.get(label)
 
-    if families is None:
-        return [label]
-
     keywords: list[str] = []
-    for family in families:
-        for keyword in FAMILY_KEYWORDS[family]:
-            if keyword not in keywords:
-                keywords.append(keyword)
+
+    if families is not None:
+        for family in families:
+            for keyword in FAMILY_KEYWORDS[family]:
+                if keyword not in keywords:
+                    keywords.append(keyword)
+        return keywords
+
+    for variant in dislike_variants(label):
+        keywords.append(variant)
+
+    for family in families_of_food(label):
+        for term in GENERIC_TERMS.get(family, []):
+            if term not in keywords:
+                keywords.append(term)
 
     return keywords
 
