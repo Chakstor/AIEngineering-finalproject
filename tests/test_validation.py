@@ -179,3 +179,45 @@ def test_specific_allergy_rejects_the_food_and_generic_terms_only(
 ) -> None:
     violations = find_violations_in_text(text, "T001", Profile(allergies=[allergy]))
     assert len(violations) == expected
+
+
+@pytest.mark.parametrize(
+    "allergy, ingredient, expected",
+    [
+        ("frutos secos", "nuez moscada", None),
+        ("leche", "leche de coco", None),
+        ("leche", "yogur de coco", None),
+        ("sesamo", "hummus", "hummus"),
+        ("soja", "tofu", "tofu"),
+        ("langostino", "gamba", "gamba"),
+        ("pistacho", "frutos secos", "frutos secos"),
+        ("pistacho", "almendras", None),
+        ("lactosa", "leche sin lactosa", "leche"),
+    ],
+)
+def test_ingredients_are_checked_with_the_table(
+    allergy: str, ingredient: str, expected: str | None
+) -> None:
+    option = make_option("Plato", ingredient)
+
+    violations = find_violations(option, Profile(allergies=[allergy]))
+
+    matched = violations[0].matched if violations else None
+    assert matched == expected
+
+
+def test_title_is_still_checked_with_keywords() -> None:
+    option = make_option("Ensalada con nueces", "lechuga", "tomate")
+
+    violations = find_violations(option, Profile(allergies=["frutos secos"]))
+
+    assert len(violations) == 1
+
+
+def test_nutmeg_in_title_is_a_known_false_positive() -> None:
+    """The title uses keywords: 'nuez' is inside 'nuez moscada'. Accepted (safe side)."""
+    option = make_option("Tostada con nuez moscada", "pan")
+
+    violations = find_violations(option, Profile(allergies=["frutos secos"]))
+
+    assert len(violations) == 1

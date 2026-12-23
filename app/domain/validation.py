@@ -2,6 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.domain.ingredients import find_ingredient
 from app.domain.models import MealOption, Profile
 from app.domain.text import normalize, word_variants
 
@@ -246,35 +247,118 @@ def option_text(option: MealOption) -> str:
     return normalize(" ".join(parts))
 
 
+def first_keyword(keywords: list[str], text: str) -> str | None:
+    """The first keyword that appears in an already normalized text, or None."""
+
+    for keyword in keywords:
+        if keyword in text:
+            return keyword
+
+    return None
+
+
+def dislike_violations(text: str, title: str, profile: Profile) -> list[Violation]:
+    """Dislikes are checked on the whole text, with singular and plural forms."""
+
+    normalized = normalize(text)
+    violations: list[Violation] = []
+
+    for dislike in profile.dislikes:
+        matched = first_keyword(word_variants(dislike), normalized)
+        if matched:
+            violations.append(
+                Violation(option_title=title, kind="dislike", rule=dislike, matched=matched)
+            )
+
+    return violations
+
+
 def find_violations_in_text(text: str, title: str, profile: Profile) -> list[Violation]:
-    """Return every allergy or dislike rule broken by a piece of text (option or menu example)."""
+    """Keywords only, for free text with no ingredient list (menu examples)."""
 
     normalized = normalize(text)
     violations: list[Violation] = []
 
     for allergy in profile.allergies:
-        for keyword in keywords_for_allergy(allergy):
-            if keyword in normalized:
-                violations.append(
-                    Violation(option_title=title, kind="allergy", rule=allergy, matched=keyword)
-                )
-                break
+        matched = first_keyword(keywords_for_allergy(allergy), normalized)
+        if matched:
+            violations.append(
+                Violation(option_title=title, kind="allergy", rule=allergy, matched=matched)
+            )
 
-    for dislike in profile.dislikes:
-        for variant in word_variants(dislike):
-            if variant in normalized:
-                violations.append(
-                    Violation(option_title=title, kind="dislike", rule=dislike, matched=variant)
-                )
-                break
-
+    violations.extend(dislike_violations(text, title, profile))
     return violations
 
 
-def find_violations(option: MealOption, profile: Profile) -> list[Violation]:
-    """Return every allergy or dislike rule that this option breaks."""
+def allergy_in_ingredient(allergy: str, ingredient_name: str) -> str | None:
+    """Why this ingredient breaks this allergy (the matched word), or None if it does not."""
 
-    return find_violations_in_text(option_text(option), option.title, profile)
+    name = normalize(ingredient_name)
+    match = find_ingredient(ingredient_name)
+
+    # Not in the table: keywords are the safety net.
+    if match.status == "unknown":
+        return first_keyword(keywords_for_allergy(allergy), name)
+
+    label = normalize(allergy)
+    allergy_families = ALLERGY_ALIASES.get(label)
+
+    # Family allergy ('frutos secos'): does any row of the ingredient belong to that family?
+    if allergy_families is not None:
+        for entry in match.entries:
+            for family in entry.families:
+                if family in allergy_families:
+                    return match.matched_name
+        return None
+
+    # Specific food ('pistacho'): the same food, or a generic term of its family.
+    food = find_ingredient(allergy)
+    food_families = families_of_food(label)
+
+    if food.status == "found":
+        food_ids: list[str] = []
+        for entry in food.entries:
+            food_ids.append(entry.id)
+            for family in entry.families:
+                if family not in food_families:
+                    food_families.append(family)
+        for entry in match.entries:
+            if entry.id in food_ids:
+                return match.matched_name
+    else:
+        matched = first_keyword(word_variants(label), name)
+        if matched:
+            return matched
+
+    for family in food_families:
+        matched = first_keyword(GENERIC_TERMS.get(family, []), name)
+        if matched:
+            return matched
+
+    return None
+
+
+def find_violations(option: MealOption, profile: Profile) -> list[Violation]:
+    """Allergies: the title with keywords (safety net) and each ingredient with the table.
+    Dislikes: the whole text."""
+
+    title = normalize(option.title)
+    violations: list[Violation] = []
+
+    for allergy in profile.allergies:
+        matched = first_keyword(keywords_for_allergy(allergy), title)
+        if matched is None:
+            for ingredient in option.ingredients:
+                matched = allergy_in_ingredient(allergy, ingredient.name)
+                if matched:
+                    break
+        if matched:
+            violations.append(
+                Violation(option_title=option.title, kind="allergy", rule=allergy, matched=matched)
+            )
+
+    violations.extend(dislike_violations(option_text(option), option.title, profile))
+    return violations
 
 
 def split_valid(
