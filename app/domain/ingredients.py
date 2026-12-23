@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.domain.validation import dislike_variants, normalize
+from app.domain.text import normalize, word_variants
 
 TABLE_PATH = Path(__file__).resolve().parents[2] / "data" / "ingredients" / "ingredients.json"
 
@@ -93,7 +93,7 @@ def find_ingredient(
         index = default_index()
 
     candidates = [name_key(name)]
-    for variant in dislike_variants(name):
+    for variant in word_variants(name):
         if variant not in candidates:
             candidates.append(variant)
 

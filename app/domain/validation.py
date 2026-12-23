@@ -1,9 +1,9 @@
-import unicodedata
 from typing import Literal
 
 from pydantic import BaseModel
 
 from app.domain.models import MealOption, Profile
+from app.domain.text import normalize, word_variants
 
 # Provisional keyword safety net (see D17).
 # The ingredient table replaces it as the main check in phase 2.
@@ -192,17 +192,10 @@ class Violation(BaseModel):
     matched: str
 
 
-def normalize(text: str) -> str:
-    """Lowercase and remove accents: 'Lácteos' -> 'lacteos'."""
-
-    decomposed = unicodedata.normalize("NFD", text.lower().strip())
-    return "".join(char for char in decomposed if unicodedata.category(char) != "Mn")
-
-
 def families_of_food(food: str) -> list[str]:
     """Families whose keyword list has this food or one of its forms: 'pistachos' -> nuts."""
 
-    variants = dislike_variants(food)
+    variants = word_variants(food)
     families: list[str] = []
 
     for family, keywords in FAMILY_KEYWORDS.items():
@@ -233,7 +226,7 @@ def keywords_for_allergy(allergy: str) -> list[str]:
                     keywords.append(keyword)
         return keywords
 
-    for variant in dislike_variants(label):
+    for variant in word_variants(label):
         keywords.append(variant)
 
     for family in families_of_food(label):
@@ -242,29 +235,6 @@ def keywords_for_allergy(allergy: str) -> list[str]:
                 keywords.append(term)
 
     return keywords
-
-
-def dislike_variants(dislike: str) -> list[str]:
-    """The dislike as written plus likely singular/plural forms: 'nueces' -> nueces, nuez, nuec."""
-
-    word = normalize(dislike)
-    candidates = [word]
-
-    if word.endswith("ces"):
-        candidates.append(word[:-3] + "z")  # nueces -> nuez
-    if word.endswith("es"):
-        candidates.append(word[:-2])  # champinones -> champinon
-    if word.endswith("s"):
-        candidates.append(word[:-1])  # uvas -> uva
-    if word.endswith("z") and len(word) >= 4:
-        candidates.append(word[:-1] + "c")  # nuez -> nuec (finds 'nueces') not 'pez' -> 'pec'
-
-    variants: list[str] = []
-    for candidate in candidates:
-        if len(candidate) >= 3 and candidate not in variants:
-            variants.append(candidate)
-
-    return variants
 
 
 def option_text(option: MealOption) -> str:
@@ -291,7 +261,7 @@ def find_violations_in_text(text: str, title: str, profile: Profile) -> list[Vio
                 break
 
     for dislike in profile.dislikes:
-        for variant in dislike_variants(dislike):
+        for variant in word_variants(dislike):
             if variant in normalized:
                 violations.append(
                     Violation(option_title=title, kind="dislike", rule=dislike, matched=variant)

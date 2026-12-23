@@ -6,7 +6,8 @@ from pydantic import BaseModel, Field
 
 from app.config import get_settings
 from app.domain.models import MealType, Season, SuggestionRequest
-from app.domain.validation import normalize, option_text
+from app.domain.text import normalize
+from app.domain.validation import option_text
 from app.llm.client import get_llm_client
 from app.services.suggestions import SuggestionResult, suggest_meals
 from evals.personas import Persona, load_personas

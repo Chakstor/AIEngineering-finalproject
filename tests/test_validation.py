@@ -1,7 +1,7 @@
 import pytest
 
 from app.domain.models import Profile
-from app.domain.validation import find_violations, find_violations_in_text, normalize
+from app.domain.validation import find_violations, find_violations_in_text
 from tests.factories import make_option
 
 
@@ -35,10 +35,6 @@ def test_coles_matches_chocolate_known_false_positive() -> None:
     """Known false positive: 'col' is inside 'chocolate'. Accepted (safe side)."""
     violations = find_violations_in_text("Onza de chocolate", "T001", Profile(dislikes=["coles"]))
     assert len(violations) == 1
-
-
-def test_normalize_removes_accents_and_case() -> None:
-    assert normalize(" Lácteos ") == "lacteos"
 
 
 @pytest.mark.parametrize(

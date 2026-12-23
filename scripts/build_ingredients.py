@@ -13,7 +13,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from app.domain.validation import dislike_variants, normalize
+from app.domain.text import normalize, word_variants
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 DEFAULT_BEDCA = DATA_DIR / "bedca" / "foods.json"
@@ -249,7 +249,7 @@ def merge_bedca(rows: list[IngredientRow], foods: list[dict], mapping: dict) -> 
         row = by_name.get(full) or by_name.get(base)
         if row is None:
             # 'Galletas, con chocolate' -> try 'galleta' too, so plurals join the singular row
-            for variant in dislike_variants(base):
+            for variant in word_variants(base):
                 if variant in by_name:
                     row = by_name[variant]
                     break
