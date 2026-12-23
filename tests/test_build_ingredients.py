@@ -186,3 +186,12 @@ def test_free_from_only_override_without_row_creates_nothing() -> None:
     rows = apply_overrides([], [{"names_es": ["galleta"], "allowed_free_from": ["gluten"]}])
 
     assert rows == []
+
+
+def test_plural_bedca_name_joins_the_singular_off_row() -> None:
+    rows = [IngredientRow(id="biscuit", names_es=["galleta"])]
+
+    rows = merge_bedca(rows, [food("40", "Galletas, con chocolate", "B1312", "C0208")], MAPPING)
+
+    assert len(rows) == 1
+    assert rows[0].bedca_id == "40"

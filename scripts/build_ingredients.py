@@ -13,7 +13,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from app.domain.validation import normalize
+from app.domain.validation import dislike_variants, normalize
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 DEFAULT_BEDCA = DATA_DIR / "bedca" / "foods.json"
@@ -230,7 +230,8 @@ def merge_bedca(rows: list[IngredientRow], foods: list[dict], mapping: dict) -> 
     """Add the LanguaL allergens of each BEDCA food to the row with the same Spanish name.
 
     A food matches a row when its full name, or the part before the first comma
-    ('Bacalao, salado, crudo' -> 'bacalao'), is one of the row's names.
+    ('Bacalao, salado, crudo' -> 'bacalao'), is one of the row's names. Singular forms of that
+    part are tried too ('Galletas' -> 'galleta').
     Foods without a match become rows of their own ('bedca:<id>').
     """
 
@@ -246,6 +247,12 @@ def merge_bedca(rows: list[IngredientRow], foods: list[dict], mapping: dict) -> 
         base = name_key(food["name_es"].split(",")[0])
 
         row = by_name.get(full) or by_name.get(base)
+        if row is None:
+            # 'Galletas, con chocolate' -> try 'galleta' too, so plurals join the singular row
+            for variant in dislike_variants(base):
+                if variant in by_name:
+                    row = by_name[variant]
+                    break
         if row is None:
             names = [food["name_es"].split(",")[0].strip()]
             if food["name_es"] != names[0]:

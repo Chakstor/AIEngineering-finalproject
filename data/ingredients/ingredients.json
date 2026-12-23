@@ -1729,22 +1729,6 @@
    "allowed_free_from": []
   },
   {
-   "id": "bedca:1051",
-   "names_es": [
-    "Galletas",
-    "Galletas, con chocolate, tipo \"cookies\""
-   ],
-   "allergens": [
-    {
-     "family": "gluten",
-     "source": "langual"
-    }
-   ],
-   "bedca_id": "1051",
-   "review_status": "auto",
-   "allowed_free_from": []
-  },
-  {
    "id": "bedca:1057",
    "names_es": [
     "Néctar de frutas exóticas",
@@ -2787,21 +2771,6 @@
    ],
    "allergens": [],
    "bedca_id": "2305",
-   "review_status": "auto",
-   "allowed_free_from": []
-  },
-  {
-   "id": "bedca:2306",
-   "names_es": [
-    "Berberechos"
-   ],
-   "allergens": [
-    {
-     "family": "moluscos",
-     "source": "langual"
-    }
-   ],
-   "bedca_id": "2306",
    "review_status": "auto",
    "allowed_free_from": []
   },
@@ -9582,9 +9551,13 @@
     {
      "family": "moluscos",
      "source": "off"
+    },
+    {
+     "family": "moluscos",
+     "source": "langual"
     }
    ],
-   "bedca_id": null,
+   "bedca_id": "2306",
    "review_status": "auto",
    "allowed_free_from": []
   },
