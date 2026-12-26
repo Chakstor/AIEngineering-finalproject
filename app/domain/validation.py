@@ -409,12 +409,21 @@ def allergy_in_ingredient(allergy: str, ingredient: Ingredient) -> str | None:
 
 def title_violation(allergy: str, option: MealOption) -> str | None:
     """An allergy keyword in the title that no listed ingredient explains: the model may have
-    left an ingredient out ('Ensalada con nueces' with no nuts in the list)."""
+    left an ingredient out ('Ensalada con nueces' with no nuts in the list).
+
+    An ingredient explains its own name and every synonym of its row in the table:
+    'Tostada s/g con aguacate' with 'pan' in the list is fine, because 'tostada' is a synonym
+    of 'pan'. The ingredient itself is then checked with the table as usual.
+    """
 
     title = normalize(option.title)
     names: list[str] = []
     for ingredient in option.ingredients:
         names.append(normalize(ingredient.name))
+        match = find_ingredient(base_name(ingredient))
+        for entry in match.entries:
+            for synonym in entry.names_es:
+                names.append(normalize(synonym))
         # 'Porridge de avena sin gluten': drop the words of a version an ingredient declares
         for value in ingredient.free_from:
             for phrase in FREE_FROM_PHRASES.get(value, []):

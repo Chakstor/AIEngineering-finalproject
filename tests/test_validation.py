@@ -308,3 +308,17 @@ def test_bread_words_and_nut_butters(
 
     matched = violations[0].matched if violations else None
     assert matched == expected
+
+
+def test_title_word_explained_by_a_synonym_of_the_ingredient_row() -> None:
+    # The nutritionist's style: 'Tostada s/g' in the title, 'pan' (gluten-free) in the list
+    option = option_with("Tostada s/g con aguacate y huevo", ("pan", ["gluten"]), ("aguacate", []))
+
+    assert find_violations(option, Profile(allergies=["gluten"])) == []
+
+
+def test_synonym_does_not_hide_the_ingredient_itself() -> None:
+    # 'tostada' is explained by 'pan', but regular bread is still gluten
+    option = option_with("Tostada con aguacate", ("pan", []), ("aguacate", []))
+
+    assert find_violations(option, Profile(allergies=["gluten"])) != []

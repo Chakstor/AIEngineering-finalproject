@@ -53,12 +53,15 @@
     },
     {
       "names_es": [
-        "pan"
+        "pan",
+        "tostada",
+        "tostadas",
+        "pan tostado"
       ],
       "allergens": [
         "gluten"
       ],
-      "note": "Open Food Facts has no allergen for generic bread.",
+      "note": "Open Food Facts has no allergen for generic bread. 'Tostada' is toasted bread: the nutritionist writes it far more than 'pan', so it is a synonym of this row.",
       "allowed_free_from": [
         "gluten"
       ]
@@ -326,20 +329,6 @@
       "allowed_free_from": [
         "lactosa"
       ]
-    },
-    {
-      "names_es": [
-        "tostada",
-        "tostadas",
-        "pan tostado"
-      ],
-      "allergens": [
-        "gluten"
-      ],
-      "allowed_free_from": [
-        "gluten"
-      ],
-      "note": "Toasted bread; the nutritionist writes 'tostada' far more than 'pan'."
     },
     {
       "names_es": [

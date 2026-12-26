@@ -7158,7 +7158,10 @@
   {
    "id": "bread",
    "names_es": [
-    "pan"
+    "pan",
+    "tostada",
+    "tostadas",
+    "pan tostado"
    ],
    "allergens": [
     {
@@ -17744,25 +17747,6 @@
     "sandwich",
     "sándwich",
     "pan de molde"
-   ],
-   "allergens": [
-    {
-     "family": "gluten",
-     "source": "manual"
-    }
-   ],
-   "bedca_id": null,
-   "review_status": "manual",
-   "allowed_free_from": [
-    "gluten"
-   ]
-  },
-  {
-   "id": "manual:tostada",
-   "names_es": [
-    "tostada",
-    "tostadas",
-    "pan tostado"
    ],
    "allergens": [
     {
