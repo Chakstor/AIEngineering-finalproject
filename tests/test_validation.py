@@ -1,6 +1,6 @@
 import pytest
 
-from app.domain.models import Profile
+from app.domain.models import Ingredient, MealOption, Profile
 from app.domain.validation import find_violations, find_violations_in_text
 from tests.factories import make_option
 
@@ -221,3 +221,50 @@ def test_nutmeg_in_title_is_a_known_false_positive() -> None:
     violations = find_violations(option, Profile(allergies=["frutos secos"]))
 
     assert len(violations) == 1
+
+
+def option_with(title: str, *ingredients: tuple[str, list[str]]) -> MealOption:
+    """An option whose ingredients carry free_from: ('pan', ['gluten'])."""
+    items = []
+    for name, free_from in ingredients:
+        items.append(Ingredient(name=name, quantity="1 ración", free_from=free_from))
+    return MealOption(title=title, ingredients=items, rationale="test")
+
+
+@pytest.mark.parametrize(
+    "allergy, name, free_from, expected",
+    [
+        ("gluten", "pan sin gluten", ["gluten"], None),
+        ("celiaquia", "pan", ["gluten"], None),
+        ("gluten", "pan sin gluten", [], "gluten"),
+        ("lactosa", "leche sin lactosa", ["lactosa"], None),
+        ("lactosa", "leche deslactosada", ["lactosa"], None),
+        ("leche", "leche sin lactosa", ["lactosa"], "leche"),
+        ("trigo", "pan sin gluten", ["gluten"], "pan"),
+        ("gluten", "seitán", ["gluten"], "seitan"),
+        ("gluten", "galletas", ["gluten"], None),
+    ],
+)
+def test_free_from_is_accepted_only_where_it_is_safe(
+    allergy: str, name: str, free_from: list[str], expected: str | None
+) -> None:
+    option = option_with("Plato", (name, free_from))
+
+    violations = find_violations(option, Profile(allergies=[allergy]))
+
+    matched = violations[0].matched if violations else None
+    assert matched == expected
+
+
+def test_title_word_explained_by_an_ingredient_is_left_to_the_table() -> None:
+    option = option_with("Tostada con nuez moscada", ("pan", []), ("nuez moscada", []))
+
+    assert find_violations(option, Profile(allergies=["frutos secos"])) == []
+
+
+def test_title_word_missing_from_the_ingredients_is_rejected() -> None:
+    option = option_with("Tostada de pan sin gluten con pasta", ("pan sin gluten", ["gluten"]))
+
+    violations = find_violations(option, Profile(allergies=["gluten"]))
+
+    assert violations[0].matched == "pasta"

@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from app.domain.ingredients import find_ingredient
-from app.domain.models import MealOption, Profile
+from app.domain.models import Ingredient, MealOption, Profile
 from app.domain.text import normalize, word_variants
 
 # Provisional keyword safety net (see D17).
@@ -183,6 +183,19 @@ GENERIC_TERMS: dict[str, list[str]] = {
     "pescado": ["pescado", "pez", "peces"],
 }
 
+# A "free from" version only satisfies some allergies: lactose-free dairy is fine for lactose
+# intolerance, never for a milk allergy; gluten-free is not wheat-free (D21).
+FREE_FROM_ALLERGIES: dict[str, list[str]] = {
+    "gluten": ["gluten", "celiaquia"],
+    "lactosa": ["lactosa"],
+}
+
+# How a "free from" version may be written inside the name ('pan sin gluten').
+FREE_FROM_PHRASES: dict[str, list[str]] = {
+    "gluten": ["sin gluten", "s/g", "libre de gluten"],
+    "lactosa": ["sin lactosa", "s/l", "libre de lactosa", "deslactosada", "deslactosado"],
+}
+
 
 class Violation(BaseModel):
     """A rule from the profile that an option breaks."""
@@ -290,15 +303,46 @@ def find_violations_in_text(text: str, title: str, profile: Profile) -> list[Vio
     return violations
 
 
-def allergy_in_ingredient(allergy: str, ingredient_name: str) -> str | None:
+def base_name(ingredient: Ingredient) -> str:
+    """The food without its 'free from' words, only for the versions the model declared:
+    'pan sin gluten' with free_from=['gluten'] -> 'pan'."""
+
+    name = normalize(ingredient.name)
+    for value in ingredient.free_from:
+        for phrase in FREE_FROM_PHRASES.get(value, []):
+            name = name.replace(phrase, "")
+
+    return " ".join(name.split())
+
+
+def is_safe_free_from(allergy: str, free_from: list[str], entries: list) -> bool:
+    """True if a declared 'free from' version covers this allergy and the table says it exists."""
+
+    label = normalize(allergy)
+
+    for value in free_from:
+        if label not in FREE_FROM_ALLERGIES.get(value, []):
+            continue
+        for entry in entries:
+            if value in entry.allowed_free_from:
+                return True
+
+    return False
+
+
+def allergy_in_ingredient(allergy: str, ingredient: Ingredient) -> str | None:
     """Why this ingredient breaks this allergy (the matched word), or None if it does not."""
 
-    name = normalize(ingredient_name)
-    match = find_ingredient(ingredient_name)
+    name = base_name(ingredient)
+    match = find_ingredient(name)
 
-    # Not in the table: keywords are the safety net.
+    # Not in the table: keywords are the safety net (free_from cannot be checked).
     if match.status == "unknown":
-        return first_keyword(keywords_for_allergy(allergy), name)
+        return first_keyword(keywords_for_allergy(allergy), normalize(ingredient.name))
+
+    # A declared 'free from' version that the table allows ('pan' + ['gluten']).
+    if is_safe_free_from(allergy, ingredient.free_from, match.entries):
+        return None
 
     label = normalize(allergy)
     allergy_families = ALLERGY_ALIASES.get(label)
@@ -338,18 +382,39 @@ def allergy_in_ingredient(allergy: str, ingredient_name: str) -> str | None:
     return None
 
 
+def title_violation(allergy: str, option: MealOption) -> str | None:
+    """An allergy keyword in the title that no listed ingredient explains: the model may have
+    left an ingredient out ('Ensalada con nueces' with no nuts in the list)."""
+
+    title = normalize(option.title)
+    names: list[str] = []
+    for ingredient in option.ingredients:
+        names.append(normalize(ingredient.name))
+
+    for keyword in keywords_for_allergy(allergy):
+        if keyword not in title:
+            continue
+        explained = False
+        for name in names:
+            if keyword in name:
+                explained = True
+        if not explained:
+            return keyword
+
+    return None
+
+
 def find_violations(option: MealOption, profile: Profile) -> list[Violation]:
     """Allergies: the title with keywords (safety net) and each ingredient with the table.
     Dislikes: the whole text."""
 
-    title = normalize(option.title)
     violations: list[Violation] = []
 
     for allergy in profile.allergies:
-        matched = first_keyword(keywords_for_allergy(allergy), title)
+        matched = title_violation(allergy, option)
         if matched is None:
             for ingredient in option.ingredients:
-                matched = allergy_in_ingredient(allergy, ingredient.name)
+                matched = allergy_in_ingredient(allergy, ingredient)
                 if matched:
                     break
         if matched:

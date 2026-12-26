@@ -1,4 +1,5 @@
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -43,6 +44,12 @@ class SuggestionRequest(BaseModel):
 class Ingredient(BaseModel):
     name: str = Field(description="Ingredient name in Spanish, e.g. 'copos de avena'")
     quantity: str = Field(description="Approximate household quantity , e.g. '40 g', '1 taza'")
+    free_from: list[Literal["gluten", "lactosa"]] = Field(
+        default_factory=list,
+        description="Only for a 'free from' version of a food: ['gluten'] for gluten-free bread, "
+        "['lactosa'] for lactose-free milk. Then write just the food in 'name' ('pan'). "
+        "Empty for normal foods.",
+    )
 
 
 class MealOption(BaseModel):
