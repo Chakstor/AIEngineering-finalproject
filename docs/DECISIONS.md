@@ -172,6 +172,10 @@ sin lactosa). An override with only `allowed_free_from` never creates a row, so 
 claim "no allergens". 15 rows where the sources disagree are in `needs_review.csv`, pending the
 nutritionist (e.g. pine nuts: not an EU tree nut, kept as one on the safe side until she decides).
 
+**Update (2026-12-26):** 2,557 rows, 703 with allergens, 42 overrides. Bread words used in her menus
+(tostada, biscote, bocadillo, sandwich, wasa) and nut butters added; "tostada" is a synonym of the
+bread row.
+
 **Also from BEDCA:** `lookup_food` tool (nutrients ground the agent's justifications) and optional
 `suggest_substitute` tool (nearest food in the same source family by nutrient vector).
 
@@ -219,6 +223,8 @@ and fructose: amount matters; lactose-free dairy is fine) and **coeliac disease*
 foods outside the EU 14.
 **Why:** the real menus treat them differently: lactose intolerance gets lactose-free cheese, a milk
 allergy would not. For now `allergies` is one list and validated strictly, which is the safe side.
+**Update (2026-12-26):** partly done without changing the profile: "gluten" / "celiaquía" / "lactosa"
+entries accept the free-from version of a food (`free_from`, D23); "leche" or "trigo" never do.
 
 ### D22 · Held-out menus for evaluation (2026-12-18)
 
@@ -238,3 +244,51 @@ embeddings in phase 2.
 **After delivery:** the held-out menus are added to the RAG index for real use (no more measurements
 depend on them).
 
+### D23 · Validator: ingredient table first, keywords as safety net; `free_from` (2026-12-26)
+
+**Decision:**
+
+- Each ingredient is looked up in the table (D17) and checked by its allergen families. If it is not
+  found, it is `unknown` and checked with keywords.
+- `free_from` (`{"name": "pan", "free_from": ["gluten"]}`) is accepted only for safe restrictions
+  (gluten / coeliac disease, lactose intolerance) and only if the row's `allowed_free_from` allows it.
+- The title is still checked with keywords, because the model may leave an ingredient out of the list.
+  A title word counts as explained if it is in an ingredient's name or in a synonym of that
+  ingredient's row ("Tostada s/g" with `pan`). Free-from words ("sin gluten", "s/g") are removed from
+  the title only when an ingredient declares that version.
+
+**Why:** keywords alone gave false positives ("pan sin gluten") and false negatives (any word missing
+from the list). Structured data fixes both without parsing free text. When in doubt the option is still
+rejected: a false alarm is safe, a missed allergen is not.
+
+### D24 · Family vs. specific allergy (2026-12-22)
+
+**Decision:** an allergy to a family ("frutos secos") rejects every food of that family. An allergy to
+a specific food ("pistacho") rejects that food and the generic terms that may contain it ("frutos
+secos", "fruto seco"), but not the other foods of the family (almonds are fine).
+**Why:** the nutritionist's rule. A person can be allergic to one nut and eat others (a real case:
+allergic to cashews and pistachios, eats almonds). Generic terms are still rejected because they may
+include the specific nut.
+
+### D25 · Prompt v3 by default; CAG examples trust the reviewed plan tags (2026-12-26)
+
+**Decision:** `suggest_v3.j2` is the default prompt. It adds the `free_from` rules (the title must name
+the version) and asks the rationale not to claim "allergen-free". When filtering CAG examples, a plan's
+tag covers its allergy: gluten → gluten-free plan, lactosa → lactose-free plan, frutos secos → nut-free
+plan. Milk, fish and egg are never covered by a tag (a lactose-free plan can have lactose-free cheese).
+Other allergies and dislikes are still checked with keywords.
+
+**Evidence** (same code, 9 eval cases, 2 runs each):
+
+| | v2 | v3 |
+| --- | --- | --- |
+| Completion | 100% / 89% | 100% / 100% |
+| First-attempt success | 56% / 67% | 67% / 67% |
+| Rejections for gluten | 2 / 3 | 0 / 0 |
+| Cost per accepted option (USD) | 0.000142 / 0.000124 | 0.000131 / 0.000113 |
+
+The remaining v3 rejections are the trap cases (nuts, tofu, hummus), caught by the validator.
+
+**Why:** with keyword filtering, coeliac profiles got 0 breakfast examples (every breakfast has
+tostada, avena or pan). The tags were checked menu by menu with the nutritionist (D20). In the RAG
+these tags become chunk metadata.

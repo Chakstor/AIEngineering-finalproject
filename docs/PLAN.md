@@ -6,9 +6,12 @@
 ## Current status
 
 - **Phase:** 2 — RAG (phase 1 done; phase 0 done except "may contain" warnings)
-- **Last step done:** CAG: prompt `suggest_v2.j2` with real menu examples from 3 approved plans, filtered by the profile's allergies and dislikes. Eval v1 vs v2: both 6/6; v2 is now the default.
-- **Next step:** phase 2 — ingredient table (D17), then chunking + embeddings + pgvector.
-- **Blockers:** —
+- **Last step done:** validator checks each ingredient against the ingredient table (keywords stay for
+  titles and unknown items), `free_from` per ingredient, family vs. specific allergies (D24), prompt v3
+  (default) and CAG examples filtered with the plans' reviewed tags (D25). Eval v2 vs v3 (2 runs each): v3
+  has no gluten rejections and 67% first-attempt success.
+- **Next step:** RAG — dish ingredients extracted by an LLM at indexing time, chunking, embeddings, pgvector.
+- **Blockers:** — (the nutritionist's review of `needs_review.csv` is pending, not blocking)
 
 ## Key facts
 
@@ -80,16 +83,19 @@ Estimates in working hours. Theory = recorded sessions at 1.25–1.5x + reading 
 - [x] `POST /suggestions` working locally
 - [x] Deterministic allergen + dislike checks + pytest tests (provisional keywords; the ingredient table replaces them in phase 2)
 - [x] Deploy to Vercel (public URL), protected with `X-API-Key` (Neon connection comes with RAG in phase 2)
-- [x] Mini eval: 6 cases with independent `must_not_contain` checks + regression case "shellfish allergy → 0 shellfish" (`uv run python -m evals.run`)
+- [x] Mini eval: 9 cases (added 2026-12-26: gluten-free bread, lactose intolerance, milk allergy) with independent `must_not_contain` checks + regression case "shellfish allergy → 0 shellfish" (`uv run python -m evals.run`)
 
 ✅ **Milestone:** public URL returning valid suggestions. Everything after this improves it.
 
 ### Phase 2 — RAG (~15–17 h) · theory: S7 (embeddings), S8 (vector DB), S9–S11 (RAG)
 
-- [x] Ingredient table (D17): build script combining Open Food Facts taxonomy + LanguaL B codes from BEDCA + manual overrides → `data/ingredients/ingredients.json` with synonyms, allergens, source per allergen, BEDCA id, review status; export a spreadsheet of `needs_review` rows for the nutritionist — done 2026-12-22: 2,556 rows, 701 with allergens, `allowed_free_from`, 15 rows sent for review
-- [ ] Ingredient linking: menu/suggestion ingredient → table row (exact synonym match first, then embeddings + similarity threshold). Vague items ("bolsa de verduras del Mercadona") or no match → `unknown`, flagged, never silently passed
-- [ ] Allergen checker reads the table (keywords stay as safety net); known-gap eval cases (c04 soy/tofu, c06 sesame/hummus) must keep passing
-- [ ] `free_from` field per ingredient in the LLM output (`{"name": "pan", "free_from": ["gluten"]}`), accepted only if the table row allows it (`allowed_free_from`) and only for safe restrictions (gluten/coeliac, lactose intolerance; never milk or wheat allergy). Fixes the "pan sin gluten" false positive without parsing text
+- [x] Ingredient table (D17): build script combining Open Food Facts taxonomy + LanguaL B codes from BEDCA + manual overrides → `data/ingredients/ingredients.json` with synonyms, allergens, source per allergen, BEDCA id, review status; export a spreadsheet of `needs_review` rows for the nutritionist — done 2026-12-22, updated 2026-12-26: 2,557 rows, 703 with allergens, 42 overrides, `allowed_free_from`, 15 rows sent for review
+- [x] Ingredient lookup: exact synonym, then singular/plural variants (`find_ingredient`). Vague items or no match → `unknown`, checked with keywords, never silently passed
+- [ ] Embeddings fallback for the lookup (with a similarity threshold), only if the RAG extraction leaves many unknowns
+- [x] Allergen checker reads the table (keywords stay as safety net); known-gap eval cases (c04 soy/tofu, c06 sesame/hummus) keep passing (D23)
+- [x] `free_from` field per ingredient in the LLM output (`{"name": "pan", "free_from": ["gluten"]}`), accepted only if the table row allows it (`allowed_free_from`) and only for safe restrictions (gluten/coeliac, lactose intolerance; never milk or wheat allergy). Prompt v3: the title names the version ("Tostada s/g", "Yogur sin lactosa") (D23)
+- [x] Family vs. specific allergy: "frutos secos" rejects every tree nut, "pistacho" only pistachio and generic terms (D24)
+- [x] CAG examples: a plan's reviewed tag covers its allergy ("Tostada s/g" from a gluten-free plan is a valid example for coeliac profiles) (D25)
 - [ ] Allergen certainty per table row: `confirmed` / `possible` (depends on the recipe, e.g. hummus usually has tahini) / `unknown`
 - [ ] Check the `rationale` too (it can suggest extra ingredients), once checks use structured data
 - [ ] README: attribute Open Food Facts (ODbL) and list source versions
@@ -168,7 +174,8 @@ Collected while reviewing the real menus. Each one is optional; none blocks a de
 - **The nutritionist's own product database with photos** (she already adds product pictures to her
   plans), possibly shared with Metis.
 - **Questions for the nutritionist:** is lactose-free dairy always fine for lactose intolerance? Does
-  she want her own list of allowed fruits for fructose intolerance?
+  she want her own list of allowed fruits for fructose intolerance? Does an allergy to one fish or
+  shellfish species imply the whole family? Pine nuts: tree nut or not?
 
 ## Indicative calendar (not rigid)
 
@@ -201,3 +208,4 @@ Collected while reviewing the real menus. Each one is optional; none blocks a de
 | 16–18 Dec | CAG: prompt v2 with real examples. Eval v1 vs v2: both 6/6, v2 +25% cost, style closer to the nutritionist (judged by reading; not measured yet) | Phase 2: ingredient table |
 | 18 Dec    | Dislike plurals fixed, allergen keyword audit (+ aliases), eval metrics and rejected details, 8 held-out menus (D22) | Phase 2: ingredient table |
 | 22 Dec    | Ingredient table built (OFF + LanguaL + overrides, `allowed_free_from`), review list sent to the nutritionist, DATA_SOURCES.md | Ingredient lookup |
+| 23–26 Dec | Validator on the ingredient table, `free_from`, family vs. specific allergies, prompt v3 (default), CAG examples by plan tag, 3 new eval cases | RAG: LLM ingredient extraction + chunking |
