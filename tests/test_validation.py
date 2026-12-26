@@ -1,7 +1,7 @@
 import pytest
 
 from app.domain.models import Ingredient, MealOption, Profile
-from app.domain.validation import find_violations, find_violations_in_text
+from app.domain.validation import find_violations, find_violations_in_text, free_from_allowed
 from tests.factories import make_option
 
 
@@ -268,3 +268,43 @@ def test_title_word_missing_from_the_ingredients_is_rejected() -> None:
     violations = find_violations(option, Profile(allergies=["gluten"]))
 
     assert violations[0].matched == "pasta"
+
+
+def test_free_from_allowed_follows_the_safe_restrictions() -> None:
+    assert free_from_allowed(Profile(allergies=["celiaquía"])) == ["gluten"]
+    assert free_from_allowed(Profile(allergies=["lactosa"])) == ["lactosa"]
+    assert free_from_allowed(Profile(allergies=["leche", "trigo"])) == []
+
+
+def test_title_naming_the_declared_version_is_not_rejected() -> None:
+    option = option_with("Porridge de avena sin gluten", ("copos de avena", ["gluten"]))
+
+    assert find_violations(option, Profile(allergies=["gluten"])) == []
+
+
+def test_title_free_from_words_need_a_declared_ingredient() -> None:
+    option = option_with("Porridge de avena sin gluten", ("copos de avena", []))
+
+    assert find_violations(option, Profile(allergies=["gluten"])) != []
+
+
+@pytest.mark.parametrize(
+    "allergy, name, free_from, expected",
+    [
+        ("gluten", "tostada integral", [], "tostada"),
+        ("gluten", "tostada", ["gluten"], None),
+        ("gluten", "bocadillo", [], "bocadillo"),
+        ("leche", "mantequilla de almendra", [], None),
+        ("frutos secos", "mantequilla de almendra", [], "mantequilla de almendra"),
+        ("cacahuete", "mantequilla de cacahuete", [], "mantequilla de cacahuete"),
+    ],
+)
+def test_bread_words_and_nut_butters(
+    allergy: str, name: str, free_from: list[str], expected: str | None
+) -> None:
+    violations = find_violations(
+        option_with("Plato", (name, free_from)), Profile(allergies=[allergy])
+    )
+
+    matched = violations[0].matched if violations else None
+    assert matched == expected

@@ -4,7 +4,7 @@ from evals.personas import load_personas
 
 def test_personas_file_loads_and_validates() -> None:
     personas = load_personas()
-    assert len(personas) == 15
+    assert len(personas) == 16
 
 
 def test_personas_ids_are_unique() -> None:

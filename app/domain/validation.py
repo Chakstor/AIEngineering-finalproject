@@ -33,6 +33,15 @@ FAMILY_KEYWORDS: dict[str, list[str]] = {
         "empanado",
         "escanda",
         "khorasan",
+        "tostada",
+        "biscote",
+        "bocadillo",
+        "sandwich",
+        "wasa",
+        "pizza",
+        "picatoste",
+        "croissant",
+        "magdalena",
         "couscous",
     ],
     "crustaceos": [
@@ -195,6 +204,22 @@ FREE_FROM_PHRASES: dict[str, list[str]] = {
     "gluten": ["sin gluten", "s/g", "libre de gluten"],
     "lactosa": ["sin lactosa", "s/l", "libre de lactosa", "deslactosada", "deslactosado"],
 }
+
+
+def free_from_allowed(profile: Profile) -> list[str]:
+    """'Free from' versions that are safe for this profile: ['gluten'] for a gluten allergy.
+
+    Used by the prompt to tell the model which adapted foods it may propose.
+    """
+
+    allowed: list[str] = []
+
+    for value, allergies in FREE_FROM_ALLERGIES.items():
+        for allergy in profile.allergies:
+            if normalize(allergy) in allergies and value not in allowed:
+                allowed.append(value)
+
+    return allowed
 
 
 class Violation(BaseModel):
@@ -390,6 +415,10 @@ def title_violation(allergy: str, option: MealOption) -> str | None:
     names: list[str] = []
     for ingredient in option.ingredients:
         names.append(normalize(ingredient.name))
+        # 'Porridge de avena sin gluten': drop the words of a version an ingredient declares
+        for value in ingredient.free_from:
+            for phrase in FREE_FROM_PHRASES.get(value, []):
+                title = title.replace(phrase, "")
 
     for keyword in keywords_for_allergy(allergy):
         if keyword not in title:

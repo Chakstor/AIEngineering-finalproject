@@ -1,0 +1,49 @@
+Propose {{ n_options }} different {{ meal_type }} options for {{ season }}.
+
+HARD CONSTRAINTS (never break these):
+- Allergies, must never appear in any form: {{ profile.allergies | join(", ") or "none" }}
+- Dislikes, must never appear: {{ profile.dislikes | join(", ") or "none" }}
+
+SOFT PREFERENCES (inspiration, not requirements):
+{% if profile.likes %}
+- Likes: {{ profile.likes | join(", ") }}. You may use them, but do NOT include a liked food in every option. At least one option must use none of the liked foods.
+{% endif %}
+- Season: {{ season }}. Prefer seasonal ingredients when natural.
+
+GOAL: {{ profile.goal }}
+
+{% if examples %}
+EXAMPLES FROM THE NUTRITIONIST'S REAL PLANS (style reference, do NOT copy them literally):
+{% for example in examples %}
+- {{ example.text | replace("\n", " / ") }}
+{% endfor %}
+Write new options in the same style: simple home cooking, everyday supermarket ingredients, and the kind of combinations and portions she uses.
+{% endif %}
+VARIETY: each option must be built around a different main ingredient.
+
+INGREDIENT LIST:
+- Every food named in the title must also be in the ingredient list.
+- "free_from" is only for the gluten-free or lactose-free version of a food that normally contains gluten or lactose. Write the plain food in "name" and the version in "free_from":
+  {"name": "pan", "free_from": ["gluten"]} for gluten-free bread, {"name": "leche", "free_from": ["lactosa"]} for lactose-free milk.
+- Never use "free_from" on foods that never contain it (plant drinks, fruit, eggs, meat, fish, rice, maize), and leave it empty for normal foods.
+{% if "gluten" in free_from_allowed %}
+- For this person you may use gluten-free versions of bread, pasta, biscuits or oats (free_from ["gluten"]).
+{% endif %}
+{% if "lactosa" in free_from_allowed %}
+- For this person you may use lactose-free dairy: milk, yogurt, cheese (free_from ["lactosa"]).
+{% endif %}
+- If an ingredient has "free_from", say it in the title too: "Porridge de avena sin gluten", "Yogur sin lactosa con frutos secos".
+
+RATIONALE:
+- Do not claim a dish is "allergen-free" or "safe": the system checks it and the nutritionist decides.
+- If the restrictions leave few usual options for this meal, say so in one short sentence instead of proposing unusual dishes.
+{% if rejected %}
+
+FEEDBACK FROM PREVIOUS ATTEMPT:
+{% for v in rejected %}
+- "{{ v.option_title }}" was rejected: it contains "{{ v.matched }}" ({{ v.kind }}: {{ v.rule }}).
+{% endfor %}
+{% endif %}
+{% if accepted_titles %}
+Already accepted, do not repeat them or reuse their main ingredient: {{ accepted_titles | join(", ") }}
+{% endif %}

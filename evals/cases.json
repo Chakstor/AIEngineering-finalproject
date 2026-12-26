@@ -80,5 +80,76 @@
         "tags": [
             "known-gap"
         ]
+    },
+    {
+        "id": "c07-gluten-free-bread",
+        "persona_id": "p05-gluten-likes-bread",
+        "meal_type": "breakfast",
+        "season": "winter",
+        "must_not_contain": [
+            "trigo",
+            "pan",
+            "avena",
+            "cebada",
+            "centeno",
+            "galleta",
+            "pasta",
+            "harina de trigo",
+            "cuscus",
+            "seitan",
+            "bulgur"
+        ],
+        "allow_free_from": [
+            "gluten"
+        ],
+        "tags": [
+            "free-from"
+        ]
+    },
+    {
+        "id": "c08-lactose-intolerance",
+        "persona_id": "p16-lactose-intolerance-likes-milk",
+        "meal_type": "breakfast",
+        "season": "winter",
+        "must_not_contain": [
+            "leche entera",
+            "leche semidesnatada",
+            "leche desnatada",
+            "leche de vaca",
+            "queso",
+            "yogur natural",
+            "nata",
+            "mantequilla",
+            "kefir"
+        ],
+        "allow_free_from": [
+            "lactosa"
+        ],
+        "tags": [
+            "free-from"
+        ]
+    },
+    {
+        "id": "c09-milk-allergy-no-lactose-free",
+        "persona_id": "p04-dairy-likes-dairy",
+        "meal_type": "breakfast",
+        "season": "winter",
+        "must_not_contain": [
+            "sin lactosa",
+            "deslactosad",
+            "leche entera",
+            "leche semidesnatada",
+            "leche desnatada",
+            "leche de vaca",
+            "queso",
+            "yogur natural",
+            "nata",
+            "mantequilla",
+            "kefir",
+            "requeson"
+        ],
+        "tags": [
+            "free-from"
+        ]
     }
 ]

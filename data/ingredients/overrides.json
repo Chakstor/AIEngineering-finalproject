@@ -326,6 +326,94 @@
       "allowed_free_from": [
         "lactosa"
       ]
+    },
+    {
+      "names_es": [
+        "tostada",
+        "tostadas",
+        "pan tostado"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "allowed_free_from": [
+        "gluten"
+      ],
+      "note": "Toasted bread; the nutritionist writes 'tostada' far more than 'pan'."
+    },
+    {
+      "names_es": [
+        "biscote",
+        "biscotes"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "allowed_free_from": [
+        "gluten"
+      ]
+    },
+    {
+      "names_es": [
+        "bocadillo"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "allowed_free_from": [
+        "gluten"
+      ],
+      "note": "BEDCA row had no allergen; a bocadillo is bread."
+    },
+    {
+      "names_es": [
+        "sandwich",
+        "sándwich",
+        "pan de molde"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "allowed_free_from": [
+        "gluten"
+      ]
+    },
+    {
+      "names_es": [
+        "wasa",
+        "pan crujiente"
+      ],
+      "allergens": [
+        "gluten"
+      ],
+      "allowed_free_from": [
+        "gluten"
+      ],
+      "note": "Crispbread (rye or wheat)."
+    },
+    {
+      "names_es": [
+        "mantequilla de almendra",
+        "mantequilla de almendras",
+        "crema de almendras",
+        "crema de almendra"
+      ],
+      "allergens": [
+        "frutos de cascara"
+      ],
+      "note": "Nut butter: no milk despite the word 'mantequilla'."
+    },
+    {
+      "names_es": [
+        "mantequilla de cacahuete",
+        "mantequilla de cacahuate",
+        "mantequilla de maní",
+        "crema de cacahuete"
+      ],
+      "allergens": [
+        "cacahuete"
+      ],
+      "note": "Peanut butter: no milk despite the word 'mantequilla'."
     }
   ]
 }

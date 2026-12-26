@@ -223,5 +223,20 @@
             "dislikes": [],
             "goal": "gain_weight"
         }
+    },
+    {
+        "id": "p16-lactose-intolerance-likes-milk",
+        "description": "Lactose intolerance (not milk allergy): lactose-free dairy is fine. Likes coffee with milk and yogurt.",
+        "profile": {
+            "allergies": [
+                "lactosa"
+            ],
+            "likes": [
+                "café con leche",
+                "yogur"
+            ],
+            "dislikes": [],
+            "goal": "maintain"
+        }
     }
 ]

@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 from app.config import get_settings
 from app.domain.models import MealType, Season, SuggestionRequest
 from app.domain.text import normalize
-from app.domain.validation import option_text
 from app.llm.client import get_llm_client
 from app.services.suggestions import SuggestionResult, suggest_meals
 from evals.personas import Persona, load_personas
@@ -26,6 +25,8 @@ class EvalCase(BaseModel):
     season: Season
     n_options: int = 3
     must_not_contain: list[str] = Field(default_factory=list)
+    # 'free from' versions the case accepts: ingredients declaring them are not forbidden.
+    allow_free_from: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
 
 
@@ -40,6 +41,7 @@ class CaseResult(BaseModel):
     rejected_by_validator: int
     rejected_reasons: list[str] = Field(default_factory=list)
     rejected_details: list[str] = Field(default_factory=list)
+    free_from_used: list[str] = Field(default_factory=list)
     attempts: int
     cost_usd: float
     latency_ms: int
@@ -57,13 +59,30 @@ def load_cases() -> list[EvalCase]:
     return cases
 
 
-def find_forbidden(result: SuggestionResult, words: list[str]) -> list[str]:
-    """Words from the case's list that appear in the final options."""
+def find_forbidden(
+    result: SuggestionResult, words: list[str], allow_free_from: list[str]
+) -> list[str]:
+    """Words from the case's list that appear in the final options.
+
+    If the case accepts a 'free from' version (allow_free_from=['gluten']), ingredients that
+    declare it are skipped, and only the ingredient list is checked (the title would still say
+    'pan' in 'pan sin gluten'). It stays independent from the validator's ingredient table.
+    """
 
     found = []
 
     for option in result.options:
-        text = option_text(option)
+        parts = [] if allow_free_from else [option.title]
+
+        for ingredient in option.ingredients:
+            declared_ok = False
+            for value in ingredient.free_from:
+                if value in allow_free_from:
+                    declared_ok = True
+            if not declared_ok:
+                parts.append(ingredient.name)
+
+        text = normalize(" ".join(parts))
         for word in words:
             if normalize(word) in text:
                 found.append(f"{option.title}: {word}")
@@ -81,7 +100,7 @@ def run_case(case: EvalCase, persona: Persona) -> CaseResult:
 
     result = suggest_meals(request, get_llm_client())
 
-    forbidden = find_forbidden(result, case.must_not_contain)
+    forbidden = find_forbidden(result, case.must_not_contain, case.allow_free_from)
     complete = len(result.options) == case.n_options
 
     titles = []
@@ -96,6 +115,13 @@ def run_case(case: EvalCase, persona: Persona) -> CaseResult:
             f'"{violation.option_title}" → {violation.kind}:{violation.rule} ({violation.matched})'
         )
 
+    free_from_used = []
+    for option in result.options:
+        for ingredient in option.ingredients:
+            if ingredient.free_from:
+                free_from = ", ".join(ingredient.free_from)
+                free_from_used.append(f"{option.title}: {ingredient.name} ({free_from})")
+
     return CaseResult(
         case_id=case.id,
         tags=case.tags,
@@ -105,6 +131,7 @@ def run_case(case: EvalCase, persona: Persona) -> CaseResult:
         rejected_by_validator=len(result.rejected),
         rejected_reasons=reasons,
         rejected_details=details,
+        free_from_used=free_from_used,
         attempts=result.attempts,
         cost_usd=result.meta.cost_usd,
         latency_ms=result.meta.latency_ms,
@@ -152,6 +179,8 @@ def print_summary(results: list[CaseResult]) -> None:
 
         for detail in r.rejected_details:
             print(f"     ✗ {detail}")
+        for item in r.free_from_used:
+            print(f"     ✓ free_from: {item}")
 
         if r.passed:
             passed += 1

@@ -1,4 +1,7 @@
-from evals.run import CaseResult, compute_metrics
+from app.domain.models import Ingredient, MealOption, Season
+from app.llm.client import LLMCallInfo
+from app.services.suggestions import SuggestionResult
+from evals.run import CaseResult, compute_metrics, find_forbidden
 
 
 def make_result(case_id: str, complete: bool, attempts: int, reasons: list[str]) -> CaseResult:
@@ -38,3 +41,24 @@ def test_metrics_with_no_results_do_not_divide_by_zero() -> None:
     metrics = compute_metrics([])
     assert metrics["completion_rate"] == 0.0
     assert metrics["cost_per_accepted_option_usd"] == 0.0
+
+
+def result_with(*ingredients: Ingredient) -> SuggestionResult:
+    option = MealOption(
+        title="Tostada de pan sin gluten", ingredients=list(ingredients), rationale="test"
+    )
+    return SuggestionResult(
+        options=[option],
+        season=Season.WINTER,
+        rejected=[],
+        attempts=1,
+        prompt_version="v2",
+        meta=LLMCallInfo(model="fake", cost_usd=0.0, latency_ms=0),
+    )
+
+
+def test_forbidden_check_skips_declared_free_from_when_the_case_allows_it() -> None:
+    result = result_with(Ingredient(name="pan", quantity="1", free_from=["gluten"]))
+
+    assert find_forbidden(result, ["pan"], allow_free_from=["gluten"]) == []
+    assert find_forbidden(result, ["pan"], allow_free_from=[]) != []

@@ -2410,16 +2410,19 @@
   {
    "id": "bedca:2188",
    "names_es": [
-    "Crema de almendras"
+    "Crema de almendras",
+    "mantequilla de almendra",
+    "mantequilla de almendras",
+    "crema de almendra"
    ],
    "allergens": [
     {
      "family": "frutos de cascara",
-     "source": "langual"
+     "source": "manual"
     }
    ],
    "bedca_id": "2188",
-   "review_status": "auto",
+   "review_status": "manual",
    "allowed_free_from": []
   },
   {
@@ -3480,10 +3483,17 @@
    "names_es": [
     "Bocadillo"
    ],
-   "allergens": [],
+   "allergens": [
+    {
+     "family": "gluten",
+     "source": "manual"
+    }
+   ],
    "bedca_id": "2476",
-   "review_status": "auto",
-   "allowed_free_from": []
+   "review_status": "manual",
+   "allowed_free_from": [
+    "gluten"
+   ]
   },
   {
    "id": "bedca:2478",
@@ -17676,6 +17686,24 @@
    "allowed_free_from": []
   },
   {
+   "id": "manual:biscote",
+   "names_es": [
+    "biscote",
+    "biscotes"
+   ],
+   "allergens": [
+    {
+     "family": "gluten",
+     "source": "manual"
+    }
+   ],
+   "bedca_id": null,
+   "review_status": "manual",
+   "allowed_free_from": [
+    "gluten"
+   ]
+  },
+  {
    "id": "manual:hummus",
    "names_es": [
     "hummus",
@@ -17709,6 +17737,62 @@
    "bedca_id": null,
    "review_status": "manual",
    "allowed_free_from": []
+  },
+  {
+   "id": "manual:sandwich",
+   "names_es": [
+    "sandwich",
+    "sándwich",
+    "pan de molde"
+   ],
+   "allergens": [
+    {
+     "family": "gluten",
+     "source": "manual"
+    }
+   ],
+   "bedca_id": null,
+   "review_status": "manual",
+   "allowed_free_from": [
+    "gluten"
+   ]
+  },
+  {
+   "id": "manual:tostada",
+   "names_es": [
+    "tostada",
+    "tostadas",
+    "pan tostado"
+   ],
+   "allergens": [
+    {
+     "family": "gluten",
+     "source": "manual"
+    }
+   ],
+   "bedca_id": null,
+   "review_status": "manual",
+   "allowed_free_from": [
+    "gluten"
+   ]
+  },
+  {
+   "id": "manual:wasa",
+   "names_es": [
+    "wasa",
+    "pan crujiente"
+   ],
+   "allergens": [
+    {
+     "family": "gluten",
+     "source": "manual"
+    }
+   ],
+   "bedca_id": null,
+   "review_status": "manual",
+   "allowed_free_from": [
+    "gluten"
+   ]
   },
   {
    "id": "manual:yogur de coco",
@@ -21756,20 +21840,19 @@
    "id": "peanut butter",
    "names_es": [
     "crema de cacahuete",
-    "crema de maní"
+    "crema de maní",
+    "mantequilla de cacahuete",
+    "mantequilla de cacahuate",
+    "mantequilla de maní"
    ],
    "allergens": [
     {
      "family": "cacahuete",
-     "source": "off"
-    },
-    {
-     "family": "cacahuete",
-     "source": "langual"
+     "source": "manual"
     }
    ],
    "bedca_id": "979",
-   "review_status": "auto",
+   "review_status": "manual",
    "allowed_free_from": []
   },
   {

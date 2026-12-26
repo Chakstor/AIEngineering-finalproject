@@ -30,6 +30,7 @@ def render_suggest(version: str, profile: Profile) -> str:
         rejected=[],
         accepted_titles=[],
         examples=[],
+        free_from_allowed=[],
     )
 
 
@@ -68,3 +69,21 @@ def test_v2_shows_the_examples_it_receives() -> None:
 
     assert "EXAMPLES FROM THE NUTRITIONIST" in prompt
     assert "- Tortilla de calabacín / fruta" in prompt
+
+
+def test_v3_tells_the_model_which_free_from_versions_it_may_use() -> None:
+    prompt = render_prompt(
+        "suggest",
+        "v3",
+        n_options=3,
+        meal_type="breakfast",
+        season="winter",
+        profile=Profile(allergies=["gluten"]),
+        rejected=[],
+        accepted_titles=[],
+        examples=[],
+        free_from_allowed=["gluten"],
+    )
+
+    assert "gluten-free versions of bread" in prompt
+    assert "lactose-free dairy" not in prompt
